@@ -17,7 +17,6 @@
   const materials = {
     catalogue: {
       title: '绿皮拍卖图录', category: '拍卖史料', date: '1960—1970 年代',
-      prompt: '落槌之后，一本图录还留下了什么？',
       intro: '把两家拍卖行的 159 本图录放在一起读。封面告诉我们拍了什么，夹在书里的价目表和印在内页的条款，还能回答两个不同的问题。',
       role: '第三作者', credit: '《艺术市场》· 2023 年 1 月',
       sourceLabel: '阅读论文原文',
@@ -42,7 +41,6 @@
     },
     morisot: {
       title: '莫里索《午餐后》', category: '作品研究', date: '1997 / 2013',
-      prompt: '同一幅画，两次成交能告诉我们什么？',
       intro: '从贝尔特·莫里索的一幅画出发。沿着时间看，可以比较它的两次成交。把视野拉远，又能看到几件高价作品对整年市场的影响。',
       role: '第一作者', credit: '《艺术市场》· 2025 年 5 月',
       sourceLabel: '阅读莫里索互动文章',
@@ -65,7 +63,6 @@
     },
     platform: {
       title: '“艺”拍即合', category: '产品构想', date: '项目计划书',
-      prompt: '把研究变成平台，会先帮到谁？',
       intro: '同一份计划书里，有两种起点。研究者想找回散在纸页里的记录，艺术家则需要一个能讲清作品来历的地方。',
       role: '共同发起人', credit: '大学生创新创业大赛 · 创意项目',
       sourceLabel: '阅读项目计划书',
@@ -89,29 +86,13 @@
     }
   };
 
-  function object(id) {
-    const images = {
-      catalogue: [archive + 'christies-price-list.jpg', archive + 'christies-cover.jpg'],
-      morisot: [painting],
-      platform: [archive + 'platform-plan-cover.jpg', 'assets/platform-artists.jpg']
-    };
-    return `<span class="desk-still still-${id}" aria-hidden="true">
-      <span class="desk-assembly">${images[id].map((src,i) => `<img src="${src}" alt="" draggable="false" style="view-transition-name:sheet-${id}-${i}">`).join('')}</span>
-    </span>`;
+  const objects = new Map();
+  for (const link of page.querySelectorAll('[data-material]')) {
+    const id = link.dataset.material;
+    objects.set(id,link.querySelector('.desk-still').outerHTML);
+    link.href = '#desk/' + id;
   }
-
-  function home() {
-    return `<div class="desk-intro">
-      <div><p class="desk-kicker">钟家沂的研究桌</p><h1 tabindex="-1">你想先翻开<br><em>哪一份材料？</em></h1></div>
-      <div class="desk-note"><img src="assets/life-photo.jpg" alt="钟家沂在展厅观看艺术装置"><p>我从商务经济学走进艺术市场，<br>读拍卖图录，也探索艺术与科技的连接。</p></div>
-    </div>
-    <div class="desk-shelf">${Object.entries(materials).map(([id,m]) => `
-      <a class="desk-file theme-${id}" href="#desk/${id}">
-        <span class="desk-file-tab">${m.category}</span>${object(id)}
-        <span class="desk-file-caption"><span class="desk-file-date">${m.date}</span>
-          <strong>${m.title}</strong><span class="desk-file-prompt">${m.prompt}</span></span>
-      </a>`).join('')}</div>`;
-  }
+  const homeContent = page.innerHTML;
 
   function crumbs(id,m,q) {
     return `<nav class="desk-crumbs" aria-label="探索路径"><a href="#desk">研究桌首页</a>
@@ -120,7 +101,7 @@
 
   function questions(id,m) {
     return `${crumbs(id,m)}<div class="desk-open theme-${id}">
-      <div class="desk-material">${object(id)}<p>${m.date}<span>${m.category}</span></p></div>
+      <div class="desk-material">${objects.get(id)}<p>${m.date}<span>${m.category}</span></p></div>
       <section class="desk-questions"><p class="desk-kicker">${m.category} · ${m.role}</p>
         <h1 tabindex="-1">${m.title}</h1><p class="desk-intro-copy">${m.intro}</p>
         <h2>你想先了解什么？</h2>
@@ -156,12 +137,11 @@
   }
 
   function route() {
-    const hash = location.hash;
-    if (!hash && new URLSearchParams(location.search).get('view') !== 'cv') return [];
-    if (hash !== '#desk' && !hash.startsWith('#desk/')) return null;
-    const [id,key] = hash.slice(1).split('/').slice(1);
-    if (!Object.hasOwn(materials,id)) return [];
-    return Object.hasOwn(materials[id].questions,key) ? [id,key] : [id];
+    if (!isResearchDeskAddress()) return null;
+    if (!location.hash.startsWith('#desk/')) return [];
+    const [id,key] = location.hash.slice(6).split('/');
+    if (!objects.has(id)) return [];
+    return Object.prototype.hasOwnProperty.call(materials[id].questions,key) ? [id,key] : [id];
   }
 
   let displayed = null;
@@ -181,7 +161,8 @@
   function display(parts,restore,focus) {
     const [id,key] = parts;
     const m = materials[id];
-    page.innerHTML = !m ? home() : key ? answer(id,m,key) : questions(id,m);
+    if (m) page.innerHTML = key ? answer(id,m,key) : questions(id,m);
+    else if (!page.querySelector('.desk-shelf')) page.innerHTML = homeContent;
     document.title = (key ? m.questions[key].label + ' · ' + m.title : m?.title || '个人研究桌') + '｜钟家沂';
     displayed = location.href;
     const target = restore?.focus >= 0 ? root.querySelectorAll(focusTargets)[restore.focus] : null;
@@ -262,6 +243,7 @@
     }
   });
   const motion = document.querySelector('#desk-motion');
+  motion.hidden = false;
   motion.addEventListener('click',() => document.querySelector('#motion').click());
   document.addEventListener('cv:motion',event => {
     motion.setAttribute('aria-pressed',String(event.detail.reduced));

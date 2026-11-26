@@ -6,10 +6,6 @@
   min-height:100vh; color:var(--type); background:var(--page);
 }
 #research-desk[hidden] { display:none; }
-@media screen {
-  body.exploring { overflow:visible; background:#f6f4ed; }
-  body.exploring :is(.site-header,#stage,.footer-nav,#status) { display:none; }
-}
 @media print { #research-desk { display:none !important; } }
 .desk-header { position:sticky; top:0; z-index:3; background:var(--page); border-bottom:1px solid var(--rule); view-transition-name:desk-header; }
 .desk-header-inner,.desk-main,.desk-footer { width:min(1320px,89%); margin-inline:auto; }

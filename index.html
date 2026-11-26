@@ -1195,10 +1195,72 @@
   </style>
   <link rel="stylesheet" href="cv-enhancements.css">
   <link rel="stylesheet" href="cv-exhibition.css">
-  <link rel="stylesheet" href="research-desk.css">
+  <link rel="stylesheet" href="research-desk.css?v=2">
+  <style>
+    @media screen {
+      body.exploring { overflow:visible; background:#f6f4ed; }
+      body.exploring .site-header, body.exploring #stage, body.exploring .footer-nav,
+      body.exploring #status, body:not(.exploring) #research-desk { display:none; }
+    }
+  </style>
+  <noscript><style>
+    @media screen {
+      body.no-js.exploring #stage { display:block; }
+      body.no-js:has(.scene:target) #research-desk, #desk-motion { display:none; }
+    }
+  </style></noscript>
 </head>
 
-<body class="reading no-js">
+<body class="reading no-js exploring">
+  <div id="research-desk">
+    <header class="desk-header">
+      <div class="desk-header-inner">
+        <a class="desk-brand" href="#desk" aria-label="钟家沂的研究桌首页">
+          <span class="desk-monogram" aria-hidden="true">JZ</span>
+          <span>钟家沂<small>个人研究档案</small></span>
+        </a>
+        <div class="desk-tools">
+          <button type="button" id="desk-motion" aria-pressed="false" hidden>减少动态</button>
+          <a class="desk-cv" href="?view=cv#about">查看完整履历</a>
+        </div>
+      </div>
+    </header>
+    <main class="desk-main" id="desk-page">
+      <div class="desk-intro">
+        <div><p class="desk-kicker">钟家沂的研究桌</p><h1 tabindex="-1">你想先翻开<br><em>哪一份材料？</em></h1></div>
+        <div class="desk-note"><img src="assets/life-photo.jpg" alt="钟家沂在展厅观看艺术装置"><p>我从商务经济学走进艺术市场，<br>读拍卖图录，也探索艺术与科技的连接。</p></div>
+      </div>
+      <div class="desk-shelf">
+        <a class="desk-file theme-catalogue" data-material="catalogue" href="?view=cv#research">
+          <span class="desk-file-tab">拍卖史料</span>
+          <span class="desk-still still-catalogue" aria-hidden="true"><span class="desk-assembly">
+            <img src="assets/archive/christies-price-list.jpg" alt="" draggable="false" style="view-transition-name:sheet-catalogue-0">
+            <img src="assets/archive/christies-cover.jpg" alt="" draggable="false" style="view-transition-name:sheet-catalogue-1">
+          </span></span>
+          <span class="desk-file-caption"><span class="desk-file-date">1960—1970 年代</span><strong>绿皮拍卖图录</strong><span class="desk-file-prompt">落槌之后，一本图录还留下了什么？</span></span>
+        </a>
+        <a class="desk-file theme-morisot" data-material="morisot" href="articles/morisot/index.html">
+          <span class="desk-file-tab">作品研究</span>
+          <span class="desk-still still-morisot" aria-hidden="true"><span class="desk-assembly">
+            <img src="articles/morisot/assets/exhibition/image4.jpeg" alt="" draggable="false" style="view-transition-name:sheet-morisot-0">
+          </span></span>
+          <span class="desk-file-caption"><span class="desk-file-date">1997 / 2013</span><strong>莫里索《午餐后》</strong><span class="desk-file-prompt">同一幅画，两次成交能告诉我们什么？</span></span>
+        </a>
+        <a class="desk-file theme-platform" data-material="platform" href="?view=cv#projects">
+          <span class="desk-file-tab">产品构想</span>
+          <span class="desk-still still-platform" aria-hidden="true"><span class="desk-assembly">
+            <img src="assets/archive/platform-plan-cover.jpg" alt="" draggable="false" style="view-transition-name:sheet-platform-0">
+            <img src="assets/platform-artists.jpg" alt="" draggable="false" style="view-transition-name:sheet-platform-1">
+          </span></span>
+          <span class="desk-file-caption"><span class="desk-file-date">项目计划书</span><strong>“艺”拍即合</strong><span class="desk-file-prompt">把研究变成平台，会先帮到谁？</span></span>
+        </a>
+      </div>
+    </main>
+    <footer class="desk-footer">
+      <span>履历速查</span>
+      <nav aria-label="直接查阅履历"><a href="?view=cv#education">教育背景</a><a href="?view=cv#publications">研究与发表</a><a href="?view=cv#experience">专业经历</a><a href="?view=cv#contact">联系方式</a></nav>
+    </footer>
+  </div>
 
   <header class="site-header">
     <a class="brand" href="#about" aria-label="返回首页">
@@ -1814,26 +1876,18 @@
 
   <div id="status" class="sr-only" aria-live="polite"></div>
 
-  <div id="research-desk" hidden>
-    <header class="desk-header">
-      <div class="desk-header-inner">
-        <a class="desk-brand" href="#desk" aria-label="钟家沂的研究桌首页">
-          <span class="desk-monogram" aria-hidden="true">JZ</span>
-          <span>钟家沂<small>个人研究档案</small></span>
-        </a>
-        <div class="desk-tools">
-          <button type="button" id="desk-motion" aria-pressed="false">减少动态</button>
-          <a class="desk-cv" href="?view=cv#about">查看完整履历</a>
-        </div>
-      </div>
-    </header>
-    <main class="desk-main" id="desk-page"></main>
-    <footer class="desk-footer">
-      <span>履历速查</span>
-      <nav aria-label="直接查阅履历"><a href="?view=cv#education">教育背景</a><a href="?view=cv#publications">研究与发表</a><a href="?view=cv#experience">专业经历</a><a href="?view=cv#contact">联系方式</a></nav>
-    </footer>
-  </div>
-  <script src="research-desk.js"></script>
+  <script>
+    // Old visits saved #about automatically. The explicit CV link still opens its first chapter.
+    function isResearchDeskAddress() {
+      const hash = location.hash;
+      if (hash === '#desk' || hash.startsWith('#desk/')) return true;
+      if (new URLSearchParams(location.search).get('view') === 'cv') return false;
+      const target = document.getElementById(hash.slice(1));
+      return hash === '#about' || !target || !target.classList.contains('scene');
+    }
+    document.body.classList.toggle('exploring', isResearchDeskAddress());
+  </script>
+  <script src="research-desk.js?v=2"></script>
   <script>
     (function portfolioScript() {
       "use strict";
@@ -2220,6 +2274,7 @@
       });
 
       addEventListener("hashchange", () => {
+        if (body.classList.contains("exploring")) return;
         const i = slides.findIndex(
           (s) => `#${s.id}` === location.hash
         );
