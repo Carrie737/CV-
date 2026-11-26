@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eeefeb">
     <meta name="description"
-      content="钟家沂-INTRO">
+      content="在钟家沂的研究桌上，翻开历史拍卖图录、莫里索的作品和艺术平台概念稿，探索艺术市场研究与产品实践。">
     <title>钟家沂｜教育、研究与项目</title>
 
   <style>
@@ -1195,15 +1195,16 @@
   </style>
   <link rel="stylesheet" href="cv-enhancements.css">
   <link rel="stylesheet" href="cv-exhibition.css">
+  <link rel="stylesheet" href="research-desk.css">
 </head>
 
 <body class="reading no-js">
 
   <header class="site-header">
-    <button class="brand" data-step="0" aria-label="返回首页">
+    <a class="brand" href="#about" aria-label="返回首页">
       <span class="monogram">JZ</span>
       <span class="brand-name">钟家沂<br>学习、作品与经历</span>
-    </button>
+    </a>
 
     <nav class="primary-nav" aria-label="主要章节">
       <button data-step="1">教育背景</button>
@@ -1813,6 +1814,26 @@
 
   <div id="status" class="sr-only" aria-live="polite"></div>
 
+  <div id="research-desk" hidden>
+    <header class="desk-header">
+      <div class="desk-header-inner">
+        <a class="desk-brand" href="#desk" aria-label="钟家沂的研究桌首页">
+          <span class="desk-monogram" aria-hidden="true">JZ</span>
+          <span>钟家沂<small>个人研究档案</small></span>
+        </a>
+        <div class="desk-tools">
+          <button type="button" id="desk-motion" aria-pressed="false">减少动态</button>
+          <a class="desk-cv" href="?view=cv#about">查看完整履历</a>
+        </div>
+      </div>
+    </header>
+    <main class="desk-main" id="desk-page"></main>
+    <footer class="desk-footer">
+      <span>履历速查</span>
+      <nav aria-label="直接查阅履历"><a href="?view=cv#education">教育背景</a><a href="?view=cv#publications">研究与发表</a><a href="?view=cv#experience">专业经历</a><a href="?view=cv#contact">联系方式</a></nav>
+    </footer>
+  </div>
+  <script src="research-desk.js"></script>
   <script>
     (function portfolioScript() {
       "use strict";
@@ -2119,6 +2140,7 @@
 
       document.addEventListener("keydown", (e) => {
         if (
+          body.classList.contains("exploring") ||
           reading ||
           contents.open ||
           e.altKey ||
@@ -2206,10 +2228,11 @@
       });
 
       addEventListener("scroll", () => {
-        if (!reading || scrollFrame) return;
+        if (!reading || scrollFrame || body.classList.contains("exploring")) return;
 
         scrollFrame = requestAnimationFrame(() => {
           scrollFrame = 0;
+          if (body.classList.contains("exploring")) return;
 
           const edge =
             q(".site-header").getBoundingClientRect().bottom + 35;
@@ -2298,7 +2321,10 @@
 
       layout();
       motion();
-      goTo(current, false);
+      goTo(current, false, true, !body.classList.contains("exploring"));
+      if (new URLSearchParams(location.search).get("view") === "cv" && !body.classList.contains("exploring")) {
+        q("#read").click();
+      }
       selectHouse("all");
     })();
   </script>
