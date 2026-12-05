@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf6f3">
+  <title>静物手记 · Stillroom</title>
+  <link rel="icon" href="assets/flower.webp" type="image/webp">
+  <meta name="description" content="一间收藏手绘静物的互动展厅。轻触或拖动，在粉色微尘中细看每一件 3D 物件。">
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="../assets/atmosphere.css">
+  <script>if (new URLSearchParams(location.search).get('study') === '1') document.documentElement.classList.add('embedded-study');</script>
+  <script src="../assets/desk-library.js"></script>
+  <script src="../assets/detail-navigation.js"></script>
+  <script type="importmap">{"imports":{"three":"../assets/vendor/three.module.js"}}</script>
+  <script src="collection.js" defer></script>
+  <script src="gallery.js" defer></script>
+  <script src="../assets/atmosphere.js" defer></script>
+</head>
+<body data-desk-material="drawing">
+  <canvas id="field" class="ambient-field" aria-hidden="true"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="petals" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="1.15"><ellipse id="petal" cx="20" cy="12.5" rx="4.7" ry="10"/><use href="#petal" transform="rotate(45 20 20)"/><use href="#petal" transform="rotate(90 20 20)"/><use href="#petal" transform="rotate(135 20 20)"/><use href="#petal" transform="rotate(180 20 20)"/><use href="#petal" transform="rotate(225 20 20)"/><use href="#petal" transform="rotate(270 20 20)"/><use href="#petal" transform="rotate(315 20 20)"/></g><circle cx="20" cy="20" r="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></g></symbol>
+    <symbol id="turn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45"><path d="M17.5 7C15.9 6.4 14 6 12 6 6.5 6 2 8.6 2 12s4.5 6 10 6 10-2.6 10-6c0-.7-.2-1.4-.6-2"/><path d="m16.6 3.7 1.6 3.8-4.1 1.1"/></g></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h3l2-6 4 13 3-15 3 12 2-4h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap head-row">
+      <a class="brand" href="#studio" aria-label="Stillroom 静物手记展台"><svg aria-hidden="true"><use href="#petals"/></svg>Stillroom<span class="brand-cn">静物手记</span></a>
+      <div class="tools"><a data-parent-link href="../index.html#entry-drawing">返回研究桌</a><a href="#collection" class="catalog-link">藏品目录</a><button class="motion" id="motion" type="button" aria-pressed="true" aria-label="环境动态"><svg aria-hidden="true"><use href="#wave"/></svg><span>环境动态</span><i aria-hidden="true"></i></button></div>
+    </div>
+  </header>
+  <main>
+    <section class="studio" id="studio" aria-labelledby="title">
+      <div class="wrap hero">
+        <div class="intro">
+          <h1 id="title" lang="en">Still Life<br><em>Atelier.</em></h1>
+          <h2>静物手记</h2>
+          <p class="lede">选一件静物，看看它在纸上和动起来时的样子。</p>
+          <a href="#collection" class="browse"><svg aria-hidden="true"><use href="#grid"/></svg>浏览藏品</a>
+        </div>
+        <div class="exhibit" aria-label="互动展台">
+          <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+          <span class="spark s1" aria-hidden="true">✧</span><span class="spark s2" aria-hidden="true">✧</span>
+          <div class="plinth" aria-hidden="true"><div></div></div>
+          <button class="sculpture" id="sculpture" type="button" aria-label="瓶中花束，点击聚焦" aria-pressed="false" aria-describedby="gesture">
+            <img id="poster" src="assets/flower.webp" alt="" fetchpriority="high" draggable="false">
+            <canvas id="model" hidden aria-hidden="true"></canvas>
+          </button>
+          <div class="label" aria-live="polite" aria-atomic="true"><span class="label-line" aria-hidden="true"></span><div><small id="object-id">OBJECT 01 / 05</small><strong id="object-name">瓶中花束</strong><em id="object-en" lang="en">Vase of Flowers</em></div></div>
+          <div class="gesture" id="gesture"><button type="button" id="relief-action">看它动起来</button><span role="status"></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap inventory" id="collection" aria-labelledby="collection-title">
+      <div class="section-head"><div><h2 id="collection-title">藏品目录</h2><span lang="en">The Collection</span></div><span class="total" id="total">05 件藏品</span></div>
+      <p><a href="../index.html#desk/drawing/index">翻看手绘与作品对照</a></p>
+      <div class="cards" id="cards" role="group" aria-label="选择展台藏品"></div>
+      <noscript><p>请启用 JavaScript 以选择藏品和旋转模型。</p></noscript>
+    </section>
+  </main>
+</body>
+</html>

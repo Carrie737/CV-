@@ -1,0 +1,72 @@
+/* The viewport-sized canvas sits below each page's content, including the CV's
+   transformed chapter deck. Keep paper surfaces opaque where controls overlap. */
+@media screen {
+  :root {
+    --paper: #fbf1f2;
+    --panel: #fff9f7;
+    --ink: #46343d;
+    --muted: #725c67;
+    --line: #dbc7cd;
+    --accent: #924e66;
+    --blue: #86526a;
+    --blue-light: #f3e2e7;
+    --sand: #ac8c83;
+    --sand-light: #f2e6dd;
+    --blush-wash:
+      radial-gradient(ellipse at 14% 13%, #fffaf3e0, transparent 49%),
+      radial-gradient(ellipse at 72% 28%, #f6d6dfaa, transparent 46%),
+      radial-gradient(ellipse at 85% 85%, #eadbeacc, transparent 46%),
+      linear-gradient(145deg, #fae9e9 4%, #faeded 51%, #f3dde1 100%);
+  }
+  body { isolation: isolate; background: var(--paper); color: var(--ink); }
+  .ambient-field {
+    display: block; position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: -1; pointer-events: none; background: var(--blush-wash);
+  }
+  #research-desk {
+    --page: #fff8f5;
+    --type: var(--ink); --soft: var(--muted); --rule: var(--line); --green: var(--accent);
+    background: transparent;
+  }
+  .desk-header, .site-header, .masthead { background: #fff9f7f5; border-bottom: 1px solid var(--line); }
+  .desk-intro h1 em { color: var(--accent); }
+  .desk-cv { border-color: #c7a5b1; }
+  .theme-catalogue { --file-accent: #624650; --tab-color: #ecdbe0; }
+  .theme-morisot { --file-accent: #74503f; --tab-color: #f1ded1; }
+  .theme-platform { --file-accent: #65506b; --tab-color: #e6dce9; }
+  .still-catalogue { background: radial-gradient(ellipse at 16% 8%,#f5e3df,transparent 65%), linear-gradient(131deg,#e3cfd3,#c7a9b5); }
+  .still-morisot { background: radial-gradient(ellipse at 28% 2%,#f6e9db,transparent 67%), linear-gradient(139deg,#e9d6c6,#c9afa3); }
+  .still-platform { background: radial-gradient(ellipse at 18% 8%,#f0e8ec,transparent 68%), linear-gradient(133deg,#e0d5dc,#beadbf); }
+  .desk-file-prompt, .desk-intro-copy, .desk-fields dd { color: var(--soft); }
+  .desk-thread { background: #f3e1e6; border-color: var(--accent); }
+  .desk-source-link:hover { background: #764157; }
+  #research-desk :is(a,button):focus-visible { outline-color: var(--accent); }
+  .presentation #stage { background: transparent; }
+  #stage .scene { background: #fff9f7d4; border-color: var(--line); }
+  .feature-card, .roadmap-card { background-color: var(--panel); }
+  .index-row:is(:hover,:focus-visible) { background: var(--blue-light); }
+  #viewport .sources, #viewport .exhibition { background: #fff5f650; }
+  body:has(#viewport) .ambient-field { opacity: .75; }
+  #viewport .conclusion { background: #efd9df73; color: var(--ink); }
+  .conclusion .eyebrow, .conclusion em { color: var(--accent); }
+  .conclusion .primary:hover { background: var(--ink); color: var(--panel); }
+  .map { background: #f8e9ed; color: var(--ink); }
+  .map .eyebrow { color: var(--accent); }
+  #map-grid span { color: var(--muted); }
+  #map-grid button { border-color: var(--line); }
+  .work-image, .exhibition-image-stage, .figure-grid button { background: #f3e7e7; }
+  .bar-fill, .column i { background-color: #997989; }
+  #loader { background: var(--paper); }
+  .studio { background: linear-gradient(120deg,#fff5ec1a,#fae0e752); }
+  .masthead { position: relative; }
+  .article-origin { display:flex; flex-wrap:wrap; align-items:center; gap:4px 19px; }
+  .article-origin [data-parent-link] { color:var(--accent); font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+}
+@media screen and (max-width:700px) {
+  .article-origin { display:grid; gap:0; }
+  .article-origin [data-parent-link] { font-size:12px; }
+}
+@media print { .ambient-field, #life-album { display: none !important; } }
+@media screen {
+  [data-parent-link] { display:inline-flex; align-items:center; min-width:44px; min-height:44px; }
+}

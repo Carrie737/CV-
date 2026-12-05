@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的相册｜钟家沂</title>
+  <link rel="icon" href="art-objects/assets/flower.webp" type="image/webp">
+  <link rel="stylesheet" href="assets/atmosphere.css">
+  <style>
+    * { box-sizing:border-box; }
+    html { background:#faf0ee; }
+    body { padding:0 16px 40px; margin:0; font:16px/1.6 system-ui,sans-serif; }
+    main { max-width:790px; margin:auto; }
+    header { padding:25px 0 12px; }
+    a { color:#714254; text-underline-offset:4px; }
+    h1,h2 { font-family:"Songti SC",SimSun,serif; font-weight:500; }
+    h1 { margin:.5em 0 0; } header p { margin:.2em 0; }
+    nav { display:flex; flex-wrap:wrap; gap:5px 18px; padding-bottom:10px; }
+    nav a { min-height:44px; min-width:44px; align-content:center; }
+    figure { margin:12px 0 32px; padding:12px; background:#fffaf4; border:1px solid #d8c4c6; box-shadow:2px 4px 0 #efdfdf; }
+    figure:target { outline:2px solid #996277; outline-offset:2px; }
+    img { display:block; width:100%; height:auto; max-height:66svh; object-fit:contain; background:#efe5df; }
+    figcaption { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 10px; padding:8px 3px 0; }
+    h2 { margin:0; font-size:20px; } small { margin-left:auto; }
+    .open-photo { display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; }
+    :focus-visible { outline:3px solid #934969; outline-offset:3px; }
+    #album-viewer { width:min(880px,95vw); max-height:94svh; padding:12px; border:1px solid #b7a0a6; background:#fff8f5; color:#493942; }
+    #album-viewer::backdrop { background:#44353bd1; }
+    #album-viewer img { max-height:68svh; }
+    .viewer-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .viewer-bar button { color:#673c4c; background:transparent; padding:0 12px; border:1px solid #c7b0b6; min-height:44px; min-width:44px; margin:3px; }
+    .viewer-bar button:disabled { opacity:.45; }
+  </style>
+  <script src="assets/desk-library.js"></script>
+  <script src="assets/detail-navigation.js"></script>
+  <script src="assets/album-viewer.js" defer></script>
+  <script src="assets/atmosphere.js" defer></script>
+</head>
+<body data-system-motion data-desk-material="photos">
+  <canvas id="field" class="ambient-field" aria-hidden="true"></canvas>
+  <main>
+    <header><a data-parent-link href="index.html#entry-photos">返回研究桌</a><h1>我的相册</h1><p>看展时拍的，还有几张平时的照片。</p></header>
+    <p><a href="index.html#desk/photos/index">在互动照片墙中翻阅</a></p>
+    <nav aria-label="照片索引"><a href="#doorway">出门前</a><a href="#exhibition">看展日</a><a href="#night">夜色</a><a href="#mirror">镜子里的我</a><a href="#headphones">一起听</a></nav>
+    <figure id="doorway"><img src="assets/life/doorway.jpg" width="1606" height="1080" alt="穿白衬衫在门前比出剪刀手"><figcaption><h2>出门前</h2>白衬衫，剪刀手。<small>1/5</small></figcaption></figure>
+    <figure id="exhibition"><img src="assets/life/exhibition.jpg" width="1119" height="1492" alt="在展览文字和香氛展台前的留影" loading="lazy"><figcaption><h2>看展日</h2>凑近展签，看了看「落日花圃」。<small>2/5</small></figcaption></figure>
+    <figure id="night"><img src="assets/life/night.jpg" width="1440" height="1080" alt="在夜色中双手托腮" loading="lazy"><figcaption><h2>夜色</h2>托着脸，身后只有一排灯。<small>3/5</small></figcaption></figure>
+    <figure id="mirror"><img src="assets/life/mirror.jpg" width="810" height="1082" alt="手持相机拍下镜中的自己" loading="lazy"><figcaption><h2>镜子里的我</h2>对着镜子，也给自己拍了一张。<small>4/5</small></figcaption></figure>
+    <figure id="headphones"><img src="assets/life/headphones.jpg" width="1080" height="1440" alt="两人戴着白色耳机合影" loading="lazy"><figcaption><h2>一起听</h2>戴上白耳机，一起对镜头比个耶。<small>5/5</small></figcaption></figure>
+    <a data-parent-link href="index.html#entry-photos">返回研究桌</a>
+  </main>
+  <dialog id="album-viewer" data-managed-history aria-labelledby="viewer-title">
+    <div class="viewer-bar"><h2 id="viewer-title"></h2><button type="button" data-close>关闭</button></div>
+    <img alt="">
+    <div class="viewer-bar"><span id="viewer-position" aria-live="polite"></span><div><button type="button" data-offset="-1">上一张</button><button type="button" data-offset="1">下一张</button></div></div>
+  </dialog>
+</body>
+</html>

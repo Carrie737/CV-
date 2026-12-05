@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eeefeb">
+  <meta name="theme-color" content="#fbf1f2">
     <meta name="description"
       content="在钟家沂的研究桌上，翻开历史拍卖图录、莫里索的作品和艺术平台概念稿，探索艺术市场研究与产品实践。">
     <title>钟家沂｜教育、研究与项目</title>
@@ -1193,12 +1193,22 @@
       }
     }
   </style>
+  <link rel="icon" href="art-objects/assets/flower.webp" type="image/webp">
   <link rel="stylesheet" href="cv-enhancements.css">
   <link rel="stylesheet" href="cv-exhibition.css">
-  <link rel="stylesheet" href="research-desk.css?v=2">
+  <link rel="stylesheet" href="research-desk.css?v=4">
+  <link rel="stylesheet" href="assets/atmosphere.css">
+  <link rel="stylesheet" href="desk-game.css">
+  <link rel="stylesheet" href="cv-overview.css">
+  <link rel="stylesheet" href="desk-motion.css">
+  <link rel="stylesheet" href="desk-home.css">
+  <script src="assets/desk-library.js"></script>
+  <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
+  <script src="assets/atmosphere.js" defer></script>
+  <script src="assets/detail-navigation.js" defer></script>
   <style>
     @media screen {
-      body.exploring { overflow:visible; background:#f6f4ed; }
+      body.exploring { overflow:visible; }
       body.exploring .site-header, body.exploring #stage, body.exploring .footer-nav,
       body.exploring #status, body:not(.exploring) #research-desk { display:none; }
     }
@@ -1212,60 +1222,70 @@
 </head>
 
 <body class="reading no-js exploring">
+  <canvas id="field" class="ambient-field" aria-hidden="true"></canvas>
   <div id="research-desk">
     <header class="desk-header">
       <div class="desk-header-inner">
         <a class="desk-brand" href="#desk" aria-label="钟家沂的研究桌首页">
           <span class="desk-monogram" aria-hidden="true">JZ</span>
-          <span>钟家沂<small>个人研究档案</small></span>
+          <span>研究桌<small>钟家沂</small></span>
         </a>
         <div class="desk-tools">
           <button type="button" id="desk-motion" aria-pressed="false" hidden>减少动态</button>
-          <a class="desk-cv" href="?view=cv#about">查看完整履历</a>
+          <a id="desk-more" href="#desk/more">查看更多经历与联系</a>
+          <a class="desk-cv" id="desk-cv" href="?view=cv#profile">查看完整履历</a>
         </div>
       </div>
     </header>
     <main class="desk-main" id="desk-page">
-      <div class="desk-intro">
-        <div><p class="desk-kicker">钟家沂的研究桌</p><h1 tabindex="-1">你想先翻开<br><em>哪一份材料？</em></h1></div>
-        <div class="desk-note"><img src="assets/life-photo.jpg" alt="钟家沂在展厅观看艺术装置"><p>我从商务经济学走进艺术市场，<br>读拍卖图录，也探索艺术与科技的连接。</p></div>
+      <div id="desk-home" class="desk-spread">
+        <section class="desk-reading" aria-labelledby="desk-name">
+          <h1 id="desk-name" tabindex="-1">钟家沂</h1>
+          <p class="desk-position">我从商务经济学走进艺术市场，现于岭南大学学习艺术科技与商业。</p>
+          <a class="desk-primary" id="desk-recommend" href="?view=cv#projects">看艺术拍卖平台项目</a>
+          <div class="directory-heading"><h2 id="directory-title">你想先翻开哪一份材料？</h2><span id="desk-count"></span></div>
+          <nav id="desk-directory" aria-labelledby="directory-title">
+            <noscript><ul><li><a href="?view=cv#projects">艺术拍卖平台项目</a></li><li><a href="?view=cv#research">艺术拍卖文章</a></li><li><a href="articles/morisot/index.html">贝尔特·莫里索研究文章</a></li><li><a href="?view=cv#education">学历</a></li><li><a href="?view=cv#experience">工作经验</a></li><li><a href="art-objects/index.html">绘画</a></li><li><a href="album.html">生活照</a></li></ul></noscript>
+          </nav>
+          <p id="desk-resume" hidden></p>
+        </section>
+        <figure class="desk-tableau" aria-label="桌上的研究材料与手绘静物">
+          <div class="desk-surface" id="desk-surface">
+            <div class="table-edge"></div>
+            <a class="table-object object-morisot" id="object-morisot" data-object="morisot" href="articles/morisot/index.html" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="articles/morisot/assets/exhibition/image4.jpeg" alt="" width="260" height="211" draggable="false"></span></a>
+            <a class="table-object object-tree" id="object-education" data-object="education" href="?view=cv#education" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="art-objects/assets/tree.png" alt="" width="305" height="852" draggable="false"></span></a>
+            <a class="table-object object-bottle" id="object-work" data-object="work" href="?view=cv#experience" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="art-objects/assets/bottle.png" alt="" width="315" height="835" draggable="false"></span></a>
+            <a class="table-object object-flower" id="object-drawing" data-object="drawing" href="art-objects/index.html" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="art-objects/assets/flower.png" alt="" width="578" height="845" draggable="false"></span></a>
+            <img loading="lazy" decoding="async" class="table-grass" src="art-objects/assets/grass.png" width="771" height="841" alt="" draggable="false">
+            <a class="table-object object-catalogue" id="object-catalogue" data-object="catalogue" href="?view=cv#research" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="assets/archive/christies-price-list.jpg" alt="" width="94" height="143" draggable="false"><img loading="lazy" decoding="async" src="assets/archive/christies-cover.jpg" alt="" width="97" height="146" draggable="false"></span></a>
+            <a class="table-object object-plan" id="object-platform" data-object="platform" href="?view=cv#projects" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="assets/archive/platform-plan-cover.jpg" alt="" width="124" height="176" draggable="false"></span></a>
+            <a class="table-object object-album" id="object-photos" data-object="photos" href="album.html" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" class="scene-photo" src="assets/life/doorway.jpg" alt="" width="1606" height="1080" draggable="false"><img loading="lazy" decoding="async" class="scene-photo" src="assets/life/exhibition.jpg" alt="" width="1119" height="1492" draggable="false"><img loading="lazy" decoding="async" class="scene-bread" src="art-objects/assets/bread.png" alt="" width="828" height="613" draggable="false"></span></a>
+          </div>
+          <figcaption><span>手绘研究桌</span><small>点选物件，翻开对应材料</small></figcaption>
+          <div id="desk-opening" class="scene-progress" hidden><label for="opening-progress">正在摊开静物</label><progress id="opening-progress"></progress><output></output></div>
+        </figure>
       </div>
-      <div class="desk-shelf">
-        <a class="desk-file theme-catalogue" data-material="catalogue" href="?view=cv#research">
-          <span class="desk-file-tab">拍卖史料</span>
-          <span class="desk-still still-catalogue" aria-hidden="true"><span class="desk-assembly">
-            <img src="assets/archive/christies-price-list.jpg" alt="" draggable="false" style="view-transition-name:sheet-catalogue-0">
-            <img src="assets/archive/christies-cover.jpg" alt="" draggable="false" style="view-transition-name:sheet-catalogue-1">
-          </span></span>
-          <span class="desk-file-caption"><span class="desk-file-date">1960—1970 年代</span><strong>绿皮拍卖图录</strong><span class="desk-file-prompt">落槌之后，一本图录还留下了什么？</span></span>
-        </a>
-        <a class="desk-file theme-morisot" data-material="morisot" href="articles/morisot/index.html">
-          <span class="desk-file-tab">作品研究</span>
-          <span class="desk-still still-morisot" aria-hidden="true"><span class="desk-assembly">
-            <img src="articles/morisot/assets/exhibition/image4.jpeg" alt="" draggable="false" style="view-transition-name:sheet-morisot-0">
-          </span></span>
-          <span class="desk-file-caption"><span class="desk-file-date">1997 / 2013</span><strong>莫里索《午餐后》</strong><span class="desk-file-prompt">同一幅画，两次成交能告诉我们什么？</span></span>
-        </a>
-        <a class="desk-file theme-platform" data-material="platform" href="?view=cv#projects">
-          <span class="desk-file-tab">产品构想</span>
-          <span class="desk-still still-platform" aria-hidden="true"><span class="desk-assembly">
-            <img src="assets/archive/platform-plan-cover.jpg" alt="" draggable="false" style="view-transition-name:sheet-platform-0">
-            <img src="assets/platform-artists.jpg" alt="" draggable="false" style="view-transition-name:sheet-platform-1">
-          </span></span>
-          <span class="desk-file-caption"><span class="desk-file-date">项目计划书</span><strong>“艺”拍即合</strong><span class="desk-file-prompt">把研究变成平台，会先帮到谁？</span></span>
-        </a>
-      </div>
+      <section id="desk-module" hidden></section>
+      <p id="desk-storage-note" hidden>浏览记录暂存于当前会话。</p>
+      <p role="status" aria-live="polite" class="sr-only" id="desk-announcement"></p>
     </main>
     <footer class="desk-footer">
       <span>履历速查</span>
-      <nav aria-label="直接查阅履历"><a href="?view=cv#education">教育背景</a><a href="?view=cv#publications">研究与发表</a><a href="?view=cv#experience">专业经历</a><a href="?view=cv#contact">联系方式</a></nav>
+      <nav aria-label="履历与展览"><a id="cv-education-link" href="?view=cv#education">教育背景</a><a id="cv-papers-link" href="?view=cv#publications">研究与发表</a><a id="cv-work-link" href="?view=cv#experience">专业经历</a><a id="cv-contact-link" href="?view=cv#contact">联系方式</a><a id="desk-gallery-footer" data-enter="drawing" href="art-objects/index.html">静物手记</a></nav>
     </footer>
   </div>
 
+  <dialog id="life-album" aria-labelledby="photo-title">
+    <div class="album-bar"><span>生活相册</span><button type="button" data-album-close>关闭</button></div>
+    <img class="album-full" alt="">
+    <p id="photo-note" hidden></p>
+    <div class="album-bar"><strong id="photo-title"></strong><div class="album-turn"><button type="button" data-album-step="-1" aria-label="上一张照片">上一张</button><button type="button" data-album-step="1" aria-label="下一张照片">下一张</button></div></div>
+  </dialog>
+
   <header class="site-header">
-    <a class="brand" href="#about" aria-label="返回首页">
+    <a class="brand" href="#desk" aria-label="返回研究桌">
       <span class="monogram">JZ</span>
-      <span class="brand-name">钟家沂<br>学习、作品与经历</span>
+      <span class="brand-name">钟家沂<br>返回研究桌</span>
     </a>
 
     <nav class="primary-nav" aria-label="主要章节">
@@ -1309,30 +1329,20 @@
 
       <!-- 01 / 首页 -->
       <section class="scene"
-               id="about"
-               data-title="首页"
+               id="profile"
+               data-title="个人简介"
                aria-labelledby="aboutTitle">
 
-        <div class="hero-layout">
-          <div class="hero-copy">
-            <p class="eyebrow">教育 · 研究 · 项目</p>
-            <h1 id="aboutTitle" class="hero-title">钟家沂</h1>
-            <p class="hero-intro">以商务经济学为基础，<br>探索艺术、科技与商业的连接。</p>
-            <p class="small">关注艺术市场研究与数字分析，<br>也尝试将研究转化为艺术社交平台的构想。</p>
-            <div class="hero-links">
-              <button class="solid-button" data-step="1">探索个人履历 <span aria-hidden="true">↗</span></button>
-              <button class="text-button" data-step="2">阅读研究发表 <span aria-hidden="true">↗</span></button>
-            </div>
-            <div class="hero-index" aria-label="精选内容">
-              <button class="index-row" data-step="1"><span class="index-number">01</span><span><strong>经济学 → 艺术与科技</strong><small>上海商学院 · 岭南大学</small></span><span aria-hidden="true">↗</span></button>
-              <button class="index-row" data-step="2"><span class="index-number">02</span><span><strong>从历史图录到艺术市场</strong><small>《艺术市场》· 两篇研究发表</small></span><span aria-hidden="true">↗</span></button>
-              <button class="index-row" data-step="4"><span class="index-number">03</span><span><strong>“艺”拍即合</strong><small>艺术社交平台 · 共同发起人</small></span><span aria-hidden="true">↗</span></button>
-            </div>
+        <div class="overview-spread">
+          <div class="overview-intro">
+            <p class="eyebrow">个人简介</p>
+            <h1 id="aboutTitle">我是钟家沂</h1>
+            <p class="overview-bio">我从商务经济学走进艺术市场，跟随大学导师研究印象派拍卖市场，从中挖掘到喜欢的作家"贝尔特·莫里索"，也衍生了大学时期的艺术品拍卖创业项目，还在毕业后创业新中式饰品品牌“纽祜禄”。如今我就读于岭南大学ATB专业，更深度地体会、挖掘艺术、商业与科技的交互融合，快来了解我吧！</p>
           </div>
-          <figure class="portrait-figure">
-            <div class="portrait-frame image-reveal"><img src="assets/life-photo.jpg" width="1280" height="1707" alt="钟家沂在展厅中观看艺术装置的生活照" fetchpriority="high"></div>
-            <figcaption><span>在艺术现场，保持好奇。</span><span>PERSONAL NOTE / 01</span></figcaption>
-          </figure>
+          <a class="overview-print" id="overview-photo" href="album.html#exhibition" aria-label="放大生活照：看展日">
+              <span class="portrait-frame"><img src="assets/life/exhibition.jpg" width="1119" height="1492" alt="钟家沂在展览的香氛展台前"></span>
+              <span class="print-caption">生活照 <span aria-hidden="true">⤢</span></span>
+          </a>
         </div>
       </section>
 
@@ -1449,9 +1459,7 @@
             </p>
 
             <div class="publication-link">
-              <a href="articles/morisot/index.html"
-                 target="_blank"
-                 rel="noopener noreferrer"
+              <a href="articles/morisot/index.html?from=cv" id="cv-morisot"
                   title="打开本地莫里索作品拍卖市场互动文章"
                  aria-label="探索贝尔特·莫里索拍卖市场互动文章">
                 探索互动文章 <span aria-hidden="true">↗</span>
@@ -1520,7 +1528,7 @@
               <p>办事处地址的变化呈现国际化扩张；拍品类别与价格记录则帮助观察市场结构。文章进一步讨论：图录从简洁信息载体走向故事化呈现，再在数字技术与成本控制下回归实用。</p>
               <p class="small">电子化提高了获取拍品信息的便利，但买方与价格资料也可能进入付费市场。历史图录因此保留了研究艺术市场的重要信息，也启发了后续平台的数据库构想。</p>
             </div>
-            <a class="source-link" href="assets/green-catalogues-article.pdf" target="_blank" rel="noopener">阅读论文原文 <span aria-hidden="true">↗</span></a>
+            <a class="source-link" href="assets/green-catalogues-article.pdf" target="_blank" rel="noopener">阅读论文原文（PDF，新标签打开）</a>
           </div>
           <div class="chart-panel">
             <h3>图录样本构成</h3>
@@ -1612,7 +1620,7 @@
             <p>以图录数据库为起点，连接本土艺术家、收藏者与艺术爱好者，探索艺术传播、社群互动与交易服务相结合的平台。</p>
             <div class="project-pillars"><div class="pillar"><span>01</span><strong>图录<br>数据库</strong></div><div class="pillar"><span>02</span><strong>小众艺术<br>展示</strong></div><div class="pillar"><span>03</span><strong>交流与<br>交易</strong></div></div>
             <button class="solid-button project-entry" data-step="5" data-detail>查看用户与功能 <span aria-hidden="true">↗</span></button>
-            <a class="source-link" href="assets/art-platform-plan.pdf" target="_blank" rel="noopener">阅读项目计划书 ↗</a>
+            <a class="source-link" href="assets/art-platform-plan.pdf" target="_blank" rel="noopener">阅读项目计划书（PDF，新标签打开）</a>
           </article>
         </div>
       </section>
@@ -1646,7 +1654,7 @@
           <article><p class="eyebrow">商业模式构想</p><h3>会员 + 交易服务</h3><p>以订阅制会员、产品分级定价和交易佣金探索收入来源；通过网站、App 与微信小程序覆盖不同使用场景。</p></article>
           <article><p class="eyebrow">内容与获客构想</p><h3>专业资料 + 社交传播</h3><p>结合图录资料、艺术知识与创作者内容，规划公众号、小红书、短视频等传播渠道，将内容关注延伸为平台参与。</p></article>
         </div>
-        <p class="source-note">以上为创意组项目计划书中的产品与运营规划。<a href="assets/art-platform-plan.pdf#page=20" target="_blank" rel="noopener">查看计划书：产品概述、发展阶段与营销策略 ↗</a></p>
+        <p class="source-note">以上为创意组项目计划书中的产品与运营规划。<a href="assets/art-platform-plan.pdf#page=20" target="_blank" rel="noopener">查看计划书：产品概述、发展阶段与营销策略（PDF，新标签打开）</a></p>
         <div class="chapter-actions"><button class="text-button" data-step="5" data-detail>← 用户与功能</button><button class="text-button" data-step="7">继续浏览专业经历 <span aria-hidden="true">↗</span></button></div>
       </section>
 
@@ -1880,14 +1888,23 @@
     // Old visits saved #about automatically. The explicit CV link still opens its first chapter.
     function isResearchDeskAddress() {
       const hash = location.hash;
-      if (hash === '#desk' || hash.startsWith('#desk/')) return true;
+      if (!hash || hash === '#about' || hash === '#desk' || hash.startsWith('#desk/') || hash.startsWith('#entry-')) return true;
       if (new URLSearchParams(location.search).get('view') === 'cv') return false;
       const target = document.getElementById(hash.slice(1));
       return hash === '#about' || !target || !target.classList.contains('scene');
     }
+    function normalizeDeskAddress() {
+      if(location.hash==='#about' || (!location.hash && new URLSearchParams(location.search).get('view')==='cv')) {
+        const home=new URL(location.href);home.searchParams.delete('view');home.hash='desk';history.replaceState(history.state,'',home);
+      }
+    }
+    normalizeDeskAddress();
     document.body.classList.toggle('exploring', isResearchDeskAddress());
   </script>
-  <script src="research-desk.js?v=2"></script>
+  <script src="art-objects/collection.js"></script>
+  <script src="desk-motion.js"></script>
+  <script src="research-desk.js?v=5"></script>
+  <script src="desk-scene.js"></script>
   <script>
     (function portfolioScript() {
       "use strict";
@@ -1981,7 +1998,7 @@
       }
 
       function navigation() {
-        const counter = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        const counter = `第 ${current + 1}/${slides.length} 章`;
         if (lastCounter !== counter) {
           q("#counter").textContent = counter;
           document.dispatchEvent(new CustomEvent("cv:progress", {detail:{current}}));
@@ -1991,7 +2008,9 @@
 
         q("#chapterName").textContent = slides[current].dataset.title;
         q("#previous").disabled = current === 0;
-        q("#next").disabled = current === slides.length - 1;
+        q("#previous").textContent = current ? "上一章：" + slides[current - 1].dataset.title : "上一章";
+        q("#next").textContent = current < slides.length - 1 ? "下一章：" + slides[current + 1].dataset.title : "返回研究桌";
+        for (const button of [q("#previous"), q("#next")]) button.setAttribute("aria-label", button.textContent);
 
         document.querySelectorAll("[data-step]").forEach((button) => {
           const selected = Number(button.dataset.step) === current;
@@ -2046,7 +2065,10 @@
           if (writeHistory) {
             const hash = `#${slides[current].id}`;
             if (location.hash !== hash) {
-              history[previous !== current ? "pushState" : "replaceState"](null, "", hash);
+              const push = previous !== current;
+              const entry = {...history.state};
+              if (push && entry.deskTrip) entry.deskTrip = {...entry.deskTrip, depth:entry.deskTrip.depth+1};
+              history[push ? "pushState" : "replaceState"](entry, "", hash);
             }
           }
         } catch (_) {
@@ -2124,7 +2146,7 @@
       });
 
       q("#previous").addEventListener("click", () => goTo(current - 1));
-      q("#next").addEventListener("click", () => goTo(current + 1));
+      q("#next").addEventListener("click", () => current === slides.length - 1 ? q(".site-header .brand").click() : goTo(current + 1));
 
       q("#motion").addEventListener("click", () => {
         reduced = !reduced;
@@ -2279,29 +2301,26 @@
           (s) => `#${s.id}` === location.hash
         );
 
+
         if (i >= 0) goTo(i, false, false, false);
       });
 
       addEventListener("scroll", () => {
-        if (!reading || scrollFrame || body.classList.contains("exploring")) return;
+        if (!reading || scrollFrame || contents.open || body.classList.contains("exploring")) return;
 
         scrollFrame = requestAnimationFrame(() => {
           scrollFrame = 0;
-          if (body.classList.contains("exploring")) return;
+          if (contents.open || !reading || body.classList.contains("exploring")) return;
 
           const edge =
             q(".site-header").getBoundingClientRect().bottom + 35;
 
-          const distances = slides.map(
-            (s) => Math.abs(s.getBoundingClientRect().top - edge)
-          );
-
           const previous = current;
-          current = distances.indexOf(Math.min(...distances));
+          current = Math.max(0, slides.findLastIndex(s => s.getBoundingClientRect().top <= edge));
           navigation();
           access();
           if (previous !== current) {
-            history.replaceState(null, "", `#${slides[current].id}`);
+            history.replaceState(history.state, "", `#${slides[current].id}`);
             document.dispatchEvent(new CustomEvent("cv:chapter", {detail:{current,reading,changed:true,duration:0}}));
           }
         });
