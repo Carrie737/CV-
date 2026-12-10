@@ -55,9 +55,11 @@ h1 em { color: #a6656a; font-weight: 400; }
 .plinth div { position: absolute; inset: 0 4% 23%; border-radius: 50%; border: 1px solid #c5988d40; }
 .sculpture { position: absolute; left: var(--axis); bottom: 27%; width: 58%; height: 64%; transform: translateX(-50%); background: transparent; border: 0; padding: 0; border-radius: 35%; touch-action: pan-y; cursor: grab; user-select: none; }
 .sculpture:active { cursor: grabbing; }
-.sculpture img, .sculpture canvas { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform-origin: 50% 92%; transition: transform .25s, filter .25s; }
-.sculpture:hover :is(img,canvas) { filter: drop-shadow(0 0 9px #fff4eac9); }
-.sculpture[aria-pressed="true"] :is(img,canvas) { transform: scale(1.12); filter: drop-shadow(0 0 10px #ffe6ca); }
+.sculpture > img, .sculpture > canvas { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform-origin: 50% 92%; transition: transform .25s, filter .25s; }
+.sculpture > canvas { pointer-events:auto; touch-action:none; cursor:grab; }
+.sculpture.is-orbiting > canvas { cursor:grabbing; }
+.sculpture > canvas:focus-visible { outline:2px solid #80525a; outline-offset:2px; }
+.sculpture.is-focused { transform:translateX(-50%) scale(1.12); }
 .label { position: absolute; pointer-events: none; bottom: 39%; left: 72%; display: flex; align-items: flex-start; gap: 9px; }
 .label-line { width: clamp(16px, 2.5vw, 50px); height: 1px; background: #ae8781; position: relative; margin-top: 6px; }
 .label-line::before { content: ''; position: absolute; left: -3px; top: -2px; width: 5px; height: 5px; background: #b07f78; border-radius: 50%; }
@@ -110,6 +112,10 @@ h1 em { color: #a6656a; font-weight: 400; }
 .embedded-study .sculpture { height:80%; bottom:12%; }
 .embedded-study .plinth { width:54%; height:12%; bottom:7%; }
 .gesture button { min-height:44px; padding:7px 16px; color:#694453; background:#fff9f5; border:1px solid #bfa2a8; border-radius:4px; }
+.gesture { max-width:96%; left:50%; flex-wrap:wrap; justify-content:center; }
+.gesture #home-lens-guide { flex-basis:100%; margin:0; text-align:center; }
+.gesture:has(#home-lens-toggle[aria-pressed="true"]) > span { display:none; }
+@media(max-width:680px){.gesture > span { flex-basis:100%; text-align:center; }.gesture { row-gap:2px; }}
 .embedded-study .gesture,.embedded-study .plinth { display:none; }
 .embedded-study .sculpture { width:100%; height:100%; inset:0; transform:none; border-radius:0; }
 .embedded-study .sculpture[aria-pressed="true"] :is(img,canvas) { transform:none; }

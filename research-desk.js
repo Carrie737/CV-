@@ -13,11 +13,11 @@
   const objects=window.stillroomCollection;
   // Keep the original numeric photo choices in saved reading records.
   const photos=[
-    ['exhibition','看展日',2,'在展览文字和香氛展台前的留影','凑近展签，看了看「落日花圃」。'],
-    ['doorway','出门前',1,'穿白衬衫在门前比出剪刀手','白衬衫，剪刀手。'],
-    ['night','夜色',3,'在夜色中双手托腮','托着脸，身后只有一排灯。'],
-    ['mirror','镜子里的我',4,'手持相机拍下镜中的自己','对着镜子，也给自己拍了一张。'],
-    ['headphones','一起听',5,'两人戴着白色耳机合影','戴上白耳机，一起对镜头比个耶。']
+    ['exhibition','看展侧影',2,'在展览文字和香氛展台前的留影','·2023摄于重庆'],
+    ['doorway','中秋游园',1,'穿白衬衫在门前比出剪刀手','·2022年摄于杭州'],
+    ['night','海边夜色',3,'在夜色中双手托腮','·2026摄于珠海'],
+    ['mirror','咖啡小憩',4,'手持相机拍下镜中的自己','·2024摄于宁德'],
+    ['headphones','音乐进行时',5,'两人戴着白色耳机合影','·2025摄于广州']
   ].map(([key,name,position,alt,note],index)=>({key,name,position,alt,note,index,src:'assets/life/'+key+'.jpg'}));
   $('#overview-photo').dataset.snapshot='0';
   const card=id=>document.getElementById('entry-'+id);
@@ -129,6 +129,7 @@
     if(id==='more')return {type:'more'};
     if(!id)return {type:'home'};
     if(!validId(id)){notice='这份材料已移出目录，已回到研究桌。';return {type:'home',canonical:'#desk'};}
+    if(!first(id))return {type:'standalone',href:materials[id].href};
     const legacy={catalogue:{records:['samples','lens',0],fees:['samples','lens',1]},morisot:{market:['sales','year',1]},platform:{database:['users','user',0],artists:['users','user',1]}};
     const alias=legacy[id] && own(legacy[id],rawStep)?legacy[id][rawStep]:null;
     if(alias)state.records[id].choices[alias[1]]=alias[2];
@@ -146,7 +147,7 @@
     return loader;
   }
   function materialContent(r){
-    return window.renderDeskMaterial({...r,choices:state.records[r.id].choices,sources,photos,objects,liveDrawing});
+    return window.renderDeskMaterial({...r,choices:state.records[r.id].choices,sources,photos,objects});
   }
   function materialMarkup(r){
     const m=materials[r.id], keys=Object.keys(m.steps), i=keys.indexOf(r.step), last=i===keys.length-1;
@@ -185,20 +186,17 @@
     for(const b of all('[data-album-step]',dialog))b.disabled=Number(b.dataset.albumStep)<0?index===0:index===photos.length-1;
     if(!dialog.open)dialog.showModal();
   }
-  let snapshotOrigin=null,wall=null,liveDrawing=false;
-  const restDrawing=e=>{
-    const text=e.target.closest('.sheet-prose');
-    if(text && !text.contains(e.relatedTarget))$('.model-study.ready',panel)?.contentWindow.postMessage('relief-rest',location.origin);
-  };
-  panel.addEventListener('pointerover',restDrawing);
-  panel.addEventListener('focusin',restDrawing);
+  let snapshotOrigin=null,wall=null;
   addEventListener('message',e=>{
     const frame=$('.model-study',panel);
     if(!frame || e.origin!==location.origin || e.source!==frame.contentWindow)return;
-    if(e.data==='relief-ready'){frame.inert=false;frame.classList.add('ready');}
-    if(e.data==='relief-static'){
+    if(e.data==='study-model-ready'){
+      frame.inert=false;frame.classList.add('ready');
+      $('[data-drawing-note]',panel).textContent='拖动可环绕作品，方向键可微调视角。';
+    }
+    if(e.data==='study-model-failed'){
       frame.inert=true;frame.classList.remove('ready');
-      $('[data-drawing-note]',panel).textContent='浅浮雕暂不可用。仍可查看手绘图和作品说明。';
+      $('[data-drawing-note]',panel).textContent='三维模型暂未载入。可点「看立体」重试或继续查看手绘。';
     }
   });
   function openLayer(type,index,button){
@@ -238,6 +236,7 @@
   }
   async function sync({focus=true,restore=false}={}){
     const ticket=++requested, previous=current, r=readRoute();
+    if(r.type==='standalone'){location.replace(r.href);return;}
     if(r.canonical)history.replaceState(history.state,'',r.canonical);
     historyBusy=false;
     root.hidden=r.type==='cv'; document.body.classList.toggle('exploring',!root.hidden);
@@ -268,7 +267,6 @@
     }
     if(dialog.open)dialog.close();
     wall?.destroy();wall=null;
-    liveDrawing=false;
     if(r.type==='material'){
       try{
         await loadContent();
@@ -358,10 +356,6 @@
   }
   function showChoice(button){
     const id=current.id, step=current.step, record=state.records[id];
-    if(id==='drawing'){
-      liveDrawing=button.dataset.choice==='format' && button.dataset.value==='2';
-      if(button.dataset.choice==='object')record.choices.format=0;
-    }
     record.choices[button.dataset.choice]=Number(button.dataset.value);save();
     if(button.dataset.go){go(url(id,button.dataset.go));return;}
     $('.desk-leaf',panel).innerHTML=materialContent(current);
@@ -448,10 +442,6 @@
   $('#desk-motion').onclick=()=>$('#motion').click();
   document.addEventListener('cv:motion',e=>{
     $('#desk-motion').setAttribute('aria-pressed',String(e.detail.reduced));
-    if(current?.id==='drawing' && current.ready && current.step==='compare'){
-      if(e.detail.reduced)liveDrawing=false;
-      $('.desk-leaf',panel).innerHTML=materialContent(current);
-    }
   });
   const cvBrand=$('.site-header .brand');
   cvBrand.href='#desk';cvBrand.setAttribute('aria-label','返回研究桌');

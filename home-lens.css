@@ -1,0 +1,24 @@
+.home-art-lens {
+  position:absolute; top:0; left:0; z-index:2; overflow:hidden; isolation:isolate;
+  border-radius:50%; opacity:0; pointer-events:none;
+  background:rgba(255,250,244,.14);
+  box-shadow:0 0 0 1px #8f726b50,0 5px 15px #59404a30;
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  transition:opacity 160ms ease-out;
+}
+.home-art-lens.is-visible { opacity:1; }
+.home-art-lens::before,.home-art-lens::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+}
+.home-art-lens::before {
+  background-image:var(--lens-paper); background-size:var(--paper-size);
+  background-position:var(--paper-position); opacity:.88;
+}
+.home-art-lens canvas { position:relative; display:block; width:100%; height:100%; }
+.home-art-lens::after {
+  background:linear-gradient(135deg,#ffffffe0 0%,#fffaf12b 15%,transparent 39%,transparent 67%,#fff9f23b 100%);
+  box-shadow:inset 0 0 0 1px #fffffff5,inset 0 0 0 3px #fff7ee50,inset -2px -3px 9px #68444d24;
+}
+#home-lens-guide { margin:6px 0; color:#6b505a; font-size:13px; line-height:1.5; }
+@media(prefers-reduced-motion:reduce){.home-art-lens { transition:none; }}
+.reduced .home-art-lens { transition:none; }

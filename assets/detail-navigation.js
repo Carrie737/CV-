@@ -64,7 +64,7 @@
   function markStandalone(){
     const standalone=document.body?.dataset.deskMaterial;
     if(!standalone || document.documentElement.classList.contains('embedded-study'))return;
-    const ready={morisot:'#viewport .cover h1',drawing:'#cards .card',photos:'figure img'}[standalone];
+    const ready={morisot:'#viewport .cover h1',drawing:'#cards .card',photos:'figure img',niohuru:'main h1'}[standalone];
     if(ready && document.querySelector(ready))DeskLibrary.visit(standalone);
   }
   if(document.readyState==='complete')markStandalone();

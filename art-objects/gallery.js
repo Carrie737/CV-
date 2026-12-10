@@ -9,20 +9,14 @@
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const embedded=document.documentElement.classList.contains('embedded-study');
   const action=document.getElementById('relief-action');
-  const limit=12*Math.PI/180;
-  const constrain=n=>Math.max(-limit,Math.min(limit,n));
-  let active = -1;
-  let renderer,viewerPromise;
-  let request = 0;
-  let angle = 0;
-  let drag;
-  let suppressClick = false;
+  const focusButton=document.getElementById('art-focus');
+  let active=-1, renderer=null, request=0, phase='poster', visible=false;
+  let preferModel=embedded || !navigator.connection?.saveData;
   const number = n => String(n).padStart(2, '0');
 
   function setMotion(enabled) {
     document.documentElement.dataset.motion = enabled ? 'on' : 'off';
     motion.setAttribute('aria-pressed', String(enabled));
-    renderer?.setMotion(enabled);
     window.dispatchEvent(new Event('gallerymotion'));
   }
   setMotion(!preference.matches);
@@ -42,6 +36,11 @@
     button.setAttribute('aria-pressed', 'false');
     button.onclick = event => {
       select(index);
+      if (!embedded) {
+        const address = new URL(location.href);
+        address.searchParams.set('item', index);
+        history.replaceState(history.state, '', address);
+      }
       if (event.detail && stage.getBoundingClientRect().bottom < 70) {
         stage.scrollIntoView({block: 'center'});
       }
@@ -49,108 +48,74 @@
     cards.append(button);
   }
 
-  function focusState(focused) {
-    stage.setAttribute('aria-pressed', String(focused));
-    stage.setAttribute('aria-label', items[active].name + (canvas.hidden?'，看它动起来':focused ? '，取消聚焦' : '，点击聚焦'));
+  function display(value) {
+    phase=value;stage.dataset.artPhase=value;
+    const showing=value==='model';
+    canvas.hidden=!showing;poster.hidden=showing;
+    stage.dispatchEvent(new Event('home-art:change'));
+    action.disabled=value==='loading';
+    action.textContent={model:'看手绘',poster:'查看立体',loading:'正在载入',error:'重试立体'}[value];
+    hint.textContent={model:'拖动旋转 · 方向键微调',poster:'',loading:'',error:'模型暂未载入，当前显示手绘图。'}[value];
+    focusButton.hidden=!showing;
+    if(!showing){stage.classList.remove('is-focused');focusButton.setAttribute('aria-pressed','false');focusButton.textContent='放大';}
+    if(embedded && (showing || value==='error'))parent.postMessage(showing?'study-model-ready':'study-model-failed',location.origin);
   }
-  stage.onclick = () => {
-    if(canvas.hidden){if(!action.disabled)showModel();return;}
-    if (!suppressClick) focusState(stage.getAttribute('aria-pressed') !== 'true');
-    suppressClick = false;
+  focusButton.onclick=()=>{
+    const on=stage.classList.toggle('is-focused');
+    focusButton.setAttribute('aria-pressed',String(on));focusButton.textContent=on?'还原':'放大';
+    renderer?.requestFrame();
   };
-  stage.onkeydown = event => {
-    if (!['ArrowLeft','ArrowRight','Home'].includes(event.key) || canvas.hidden) return;
-    event.preventDefault();
-    angle = event.key === 'Home' ? 0 : constrain(angle + (event.key === 'ArrowLeft' ? -.08 : .08));
-    renderer.setEngaged(true);
-    renderer.rotate(angle);
-  };
-  stage.onpointerdown = event => {
-    suppressClick = false;
-    if (event.button !== 0 || canvas.hidden || !event.isPrimary) return;
-    drag = {x: event.clientX, angle, id: event.pointerId};
-    stage.setPointerCapture(event.pointerId);
-  };
-  stage.onpointermove = event => {
-    if (!renderer || canvas.hidden) return;
-    if (drag && drag.id === event.pointerId) {
-      const dx = event.clientX - drag.x;
-      if (Math.abs(dx) > 4) suppressClick = true;
-      angle = constrain(drag.angle + dx * .004);
-      renderer.rotate(angle);
-    } else if (!drag && event.pointerType === 'mouse' && motion.getAttribute('aria-pressed') === 'true') {
-      const rect = stage.getBoundingClientRect();
-      renderer.setEngaged(true);
-      renderer.rotate(constrain(((event.clientX - rect.left) / rect.width - .5) * 2 * limit));
-    }
-  };
-  function rest(){angle=0;renderer?.rest();}
-  stage.onpointerleave = () => { if (!drag)rest(); };
-  stage.onblur=rest;
-  window.addEventListener('blur',rest);
-  if(embedded)window.addEventListener('message',e=>{if(e.source===parent && e.origin===location.origin && e.data==='relief-rest')rest();});
-  stage.onlostpointercapture = () => {drag=null;if(!stage.matches(':hover'))rest();};
-  stage.onpointerenter=()=>renderer?.setEngaged(!canvas.hidden);
-  const report=message=>{if(embedded)parent.postMessage(message,location.origin);};
-  action.onclick=()=>canvas.hidden?showModel():showPoster();
-  function showPoster(){
-    ++request;rest();poster.hidden=false;canvas.hidden=true;
-    action.disabled=false;action.textContent='看它动起来';hint.textContent='';
-    focusState(false);
-  }
-  function showFallback(){
-    showPoster();action.textContent='再试一次';hint.textContent='静态预览 · 仍可查看手绘';
-    report('relief-static');
-  }
-  canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();if(!canvas.hidden||action.disabled)showFallback();
-  });
-
   async function showModel() {
-    const ticket = ++request;
-    const item = items[active];
-    poster.hidden = false;
-    canvas.hidden = true;
-    action.disabled=true;action.textContent='正在展开';hint.textContent='';
-    try {
-      if(location.protocol==='file:')throw Error('Static preview');
-      if(!viewerPromise)viewerPromise=import('./viewer.js').then(({createViewer})=>createViewer(canvas,stage));
-      renderer=await viewerPromise;
+    if(phase==='loading' || phase==='model')return;
+    const item=items[active], ticket=++request;
+    display('loading');
+    try{
+      const shared=window.homeArtCollection?.find(work=>work.id===item.id);
+      const work=shared?{...shared,model:new URL(shared.model,new URL('../',document.baseURI)).href}:item;
+      if(!work.model || location.protocol==='file:')throw Error('Missing model');
+      const {createHomeArtViewer}=await import('../home-art-viewer.js');
       if(ticket!==request)return;
-      renderer.setMotion(motion.getAttribute('aria-pressed')==='true');
-      const ready = await renderer.load(item.model);
-      if (ticket !== request)return;
-      if(!ready)throw Error('Static preview');
-      renderer.rotate(angle);
-      canvas.hidden = false;
-      poster.hidden = true;
-      focusState(false);
-      renderer.setEngaged(stage.matches(':hover,:focus-visible'));
-      action.disabled=false;action.textContent='看手绘';
-      hint.textContent = '轻转作品 · 移开回正';
-      report('relief-ready');
-    } catch {
-      if (ticket === request){
-        if(!renderer)viewerPromise=null;
-        showFallback();
-      }
+      if(!renderer)renderer=createHomeArtViewer(canvas,{
+        onFrame:()=>stage.dispatchEvent(new Event('home-art:frame')),
+        onError:(_error,failed)=>{if(failed?.id===items[active].id && phase!=='poster')display('error');}
+      });
+      renderer.setActive(visible && !document.hidden);
+      const ready=await renderer.show(work);
+      if(ticket!==request)return;
+      display(ready?'model':'error');
+      if(ready)renderer.requestFrame();
+    }catch{
+      if(ticket===request)display('error');
     }
   }
-  function select(index) {
-    if (active === index) return;
-    active = index;
-    const item = items[index];
-    Array.from(cards.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    document.querySelector('#object-name').textContent = item.name;
-    document.querySelector('#object-en').textContent = item.english;
-    document.querySelector('#object-id').textContent = 'OBJECT ' + number(index + 1) + ' / ' + number(items.length);
-    poster.src = item.poster;
-    angle = 0;
-    drag = null;
-    showPoster();
+  function refresh() {
+    const activeStage=visible && !document.hidden;
+    renderer?.setActive(activeStage && (phase==='model'||phase==='loading'));
+    if(activeStage && phase==='poster' && preferModel && location.protocol!=='file:')showModel();
   }
-  document.querySelector('#total').textContent = number(items.length) + ' 件藏品';
-  const requestedItem = Number(new URLSearchParams(location.search).get('item'));
-  select(Number.isInteger(requestedItem) && items[requestedItem] ? requestedItem : 0);
-  if(embedded)showModel();
+  action.hidden=location.protocol==='file:';
+  action.onclick=()=>{
+    if(phase==='model'){preferModel=false;renderer.setActive(false);display('poster');}
+    else{preferModel=true;showModel();}
+  };
+  function select(index) {
+    if(active===index)return;
+    ++request;active=index;
+    const item=items[index];
+    Array.from(cards.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    document.querySelector('#object-name').textContent=item.name;
+    document.querySelector('#object-en').textContent=item.english;
+    document.querySelector('#object-id').textContent='OBJECT '+number(index+1)+' / '+number(items.length);
+    poster.src=item.poster;poster.alt=item.name+'的手绘图';
+    canvas.setAttribute('aria-label',item.name+'，可旋转的三维模型');
+    display('poster');refresh();
+  }
+  document.querySelector('#total').textContent=number(items.length)+' 件藏品';
+  stage.addEventListener('home-art:request-frame',()=>renderer?.requestFrame());
+  const initial=Number(new URLSearchParams(location.search).get('item'));
+  select(Number.isInteger(initial) && items[initial]?initial:0);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();}).observe(stage);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pagehide',()=>{++request;renderer?.dispose();renderer=null;display('poster');});
+  window.addEventListener('pageshow',refresh);
 })();

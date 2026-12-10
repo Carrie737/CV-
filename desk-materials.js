@@ -1,6 +1,6 @@
 /* The controller passes a snapshot of the original CV, taken before its interactive
    exhibits rearrange those chapters. Catalogue and career copy have one source. */
-window.renderDeskMaterial = function ({id, step, choices, sources, photos, objects, liveDrawing}) {
+window.renderDeskMaterial = function ({id, step, choices, sources, photos, objects}) {
   const choose = (key, labels, index, next = '') => '<div class="pick-list">'+labels.map((label,i) =>
     '<button type="button" data-choice="'+key+'" data-value="'+i+'" '+(next?'data-go="'+next+'" ':'')+'aria-pressed="'+(i===index)+'">'+label+'</button>').join('')+'</div>';
   const figure = (url,caption,zoom=false) => '<figure class="sample-figure">'+(zoom?'<button id="sample-zoom" data-zoom="sample" aria-label="放大图录样本">':'')+'<img src="'+url+'" alt="'+caption+'">'+(zoom?'</button>':'')+'<figcaption>'+caption+'</figcaption></figure>';
@@ -68,11 +68,11 @@ window.renderDeskMaterial = function ({id, step, choices, sources, photos, objec
   if(id==='drawing'){
     const i=num('object',objects.length), item=objects[i], items=objects.map(o=>({src:'art-objects/'+o.poster,name:o.name}));
     if(step==='index') return '<p>选一件静物，看看它在纸上和动起来时的样子。</p>'+cards(items,'object',i,'compare');
-    const savedMode=num('format',3), mode=savedMode===2&&!liveDrawing?0:savedMode, formats=['看手绘','看透明底图','看它动起来'];
-    const staticView = mode===2 && (document.body.classList.contains('reduced') || matchMedia('(max-width:650px)').matches || location.protocol==='file:');
-    const frame=mode===2&&!staticView?'<iframe class="model-study" inert title="'+item.name+'的互动浅浮雕" src="art-objects/index.html?study=1&amp;item='+i+'"></iframe>':'';
-    const preview='<figure class="sample-figure"><div class="drawing-stage"><img src="art-objects/'+(mode===1?item.png:item.poster)+'" alt="'+item.name+'的手绘预览">'+frame+'</div><figcaption>'+item.name+' · '+['手绘静态预览','透明 PNG · 提取自原模型纹理',staticView?'手绘静态预览':'手绘与浅浮雕'][mode]+'</figcaption></figure>';
-    return cards(items,'object',i)+sheet(preview,'<h2>'+item.name+'</h2>'+choose('format',formats,mode)+'<p data-drawing-note aria-live="polite">'+['沿着轮廓观察笔触和色块。','移除背景后，仍可看见原有线条的边缘。',staticView?'当前以手绘静态图展示作品。':'浅浮雕就绪后，移入作品可轻轻转动，移开即回正。'][mode]+'</p><a id="desk-gallery" class="paper-link" href="art-objects/index.html?from=desk-compare&amp;item='+i+'">进入「静物手记」展厅</a>');
+    const formats=['看手绘','看透明底图','看立体'];
+    const mode=Object.hasOwn(choices,'format')?num('format',3):navigator.connection?.saveData || location.protocol==='file:'?0:2;
+    const frame=mode===2 && location.protocol!=='file:'?'<iframe class="model-study" inert title="'+item.name+'的三维展台" src="art-objects/index.html?study=1&amp;item='+i+'"></iframe>':'';
+    const preview='<figure class="sample-figure"><div class="drawing-stage"><img src="art-objects/'+(mode===1?item.png:item.poster)+'" alt="'+item.name+'的手绘预览">'+frame+'</div><figcaption>'+item.name+' · '+['手绘静态预览','透明 PNG · 提取自原模型纹理','三维作品对照'][mode]+'</figcaption></figure>';
+    return cards(items,'object',i)+sheet(preview,'<h2>'+item.name+'</h2>'+choose('format',formats,mode)+'<p data-drawing-note aria-live="polite">'+['沿着轮廓观察笔触和色块。','移除背景后，仍可看见原有线条的边缘。',frame?'正在载入三维模型。':'通过本地预览服务打开即可旋转作品。'][mode]+'</p><a id="desk-gallery" class="paper-link" href="art-objects/index.html?from=desk-compare&amp;item='+i+'">进入「静物手记」展厅</a>');
   }
   throw Error('Unknown material');
 };

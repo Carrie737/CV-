@@ -1202,6 +1202,10 @@
   <link rel="stylesheet" href="cv-overview.css">
   <link rel="stylesheet" href="desk-motion.css">
   <link rel="stylesheet" href="desk-home.css">
+  <link rel="stylesheet" href="home-lens.css">
+  <script src="assets/home-art.js" defer></script>
+  <script src="home-art.js" defer></script>
+  <script src="home-lens.js" defer></script>
   <script src="assets/desk-library.js"></script>
   <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
   <script src="assets/atmosphere.js" defer></script>
@@ -1239,13 +1243,31 @@
     </header>
     <main class="desk-main" id="desk-page">
       <div id="desk-home" class="desk-spread">
-        <section class="desk-reading" aria-labelledby="desk-name">
-          <h1 id="desk-name" tabindex="-1">钟家沂</h1>
+        <section class="desk-introduction" aria-labelledby="desk-name">
+          <h1 id="desk-name" tabindex="-1">钟家沂<span>的研究桌</span></h1>
           <p class="desk-position">我从商务经济学走进艺术市场，现于岭南大学学习艺术科技与商业。</p>
+          <p class="intro-note">翻过拍卖图录里的价目表，也追过莫里索同一幅画的两次成交。</p>
           <a class="desk-primary" id="desk-recommend" href="?view=cv#projects">看艺术拍卖平台项目</a>
+        </section>
+        <figure class="home-art" aria-label="人物立绘与静物画稿">
+          <div class="home-art-stage" data-art-stage>
+            <img data-art-decoration="grass" class="art-leaves" alt="" draggable="false" hidden>
+            <img data-art-decoration="flower" class="art-blossoms" alt="" draggable="false" hidden>
+            <img id="home-art-poster" alt="人物立绘" decoding="async" width="800" height="800" hidden>
+            <canvas id="home-art-canvas" tabindex="0" aria-label="可旋转的三维人物" aria-describedby="art-orbit-hint" hidden></canvas>
+            <span id="art-orbit-hint" hidden>拖动旋转 · 方向键微调</span>
+          </div>
+          <figcaption class="art-caption">
+            <span id="art-name">人物立绘</span>
+            <div class="art-actions"><button id="home-lens-toggle" type="button" aria-pressed="false" hidden>查看局部</button><button id="art-mode" type="button" hidden>查看立体</button></div>
+          </figcaption>
+          <div class="art-picker" id="art-picker" role="group" aria-label="切换展示画稿"></div>
+          <span id="art-status" class="sr-only" role="status"></span>
+        </figure>
+        <section class="desk-reading" aria-labelledby="directory-title">
           <div class="directory-heading"><h2 id="directory-title">你想先翻开哪一份材料？</h2><span id="desk-count"></span></div>
           <nav id="desk-directory" aria-labelledby="directory-title">
-            <noscript><ul><li><a href="?view=cv#projects">艺术拍卖平台项目</a></li><li><a href="?view=cv#research">艺术拍卖文章</a></li><li><a href="articles/morisot/index.html">贝尔特·莫里索研究文章</a></li><li><a href="?view=cv#education">学历</a></li><li><a href="?view=cv#experience">工作经验</a></li><li><a href="art-objects/index.html">绘画</a></li><li><a href="album.html">生活照</a></li></ul></noscript>
+            <noscript><ul><li><a href="?view=cv#projects">艺术拍卖平台项目</a></li><li><a href="?view=cv#research">艺术拍卖文章</a></li><li><a href="articles/morisot/index.html">贝尔特·莫里索研究文章</a></li><li><a href="projects/niohuru/index.html">纽祜禄·Niohuru</a></li><li><a href="?view=cv#education">学历</a></li><li><a href="?view=cv#experience">工作经验</a></li><li><a href="art-objects/index.html">绘画</a></li><li><a href="album.html">生活照</a></li></ul></noscript>
           </nav>
           <p id="desk-resume" hidden></p>
         </section>
@@ -1259,6 +1281,7 @@
             <img loading="lazy" decoding="async" class="table-grass" src="art-objects/assets/grass.png" width="771" height="841" alt="" draggable="false">
             <a class="table-object object-catalogue" id="object-catalogue" data-object="catalogue" href="?view=cv#research" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="assets/archive/christies-price-list.jpg" alt="" width="94" height="143" draggable="false"><img loading="lazy" decoding="async" src="assets/archive/christies-cover.jpg" alt="" width="97" height="146" draggable="false"></span></a>
             <a class="table-object object-plan" id="object-platform" data-object="platform" href="?view=cv#projects" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="assets/archive/platform-plan-cover.jpg" alt="" width="124" height="176" draggable="false"></span></a>
+            <a class="table-object object-niohuru" id="object-niohuru" data-object="niohuru" href="projects/niohuru/index.html" tabindex="-1"><span class="object-layer"><span class="brand-slip" aria-hidden="true"><img src="assets/niohuru/collection.webp" width="1280" height="720" loading="lazy" alt="" draggable="false"><span>纽祜禄</span></span></span></a>
             <a class="table-object object-album" id="object-photos" data-object="photos" href="album.html" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" class="scene-photo" src="assets/life/doorway.jpg" alt="" width="1606" height="1080" draggable="false"><img loading="lazy" decoding="async" class="scene-photo" src="assets/life/exhibition.jpg" alt="" width="1119" height="1492" draggable="false"><img loading="lazy" decoding="async" class="scene-bread" src="art-objects/assets/bread.png" alt="" width="828" height="613" draggable="false"></span></a>
           </div>
           <figcaption><span>手绘研究桌</span><small>点选物件，翻开对应材料</small></figcaption>
@@ -1337,7 +1360,7 @@
           <div class="overview-intro">
             <p class="eyebrow">个人简介</p>
             <h1 id="aboutTitle">我是钟家沂</h1>
-            <p class="overview-bio">我从商务经济学走进艺术市场，跟随大学导师研究印象派拍卖市场，从中挖掘到喜欢的作家"贝尔特·莫里索"，也衍生了大学时期的艺术品拍卖创业项目，还在毕业后创业新中式饰品品牌“纽祜禄”。如今我就读于岭南大学ATB专业，更深度地体会、挖掘艺术、商业与科技的交互融合，快来了解我吧！</p>
+            <p class="overview-bio">我从商务经济学走进艺术市场，跟随大学导师研究印象派拍卖市场，从中挖掘到喜欢的作家"贝尔特·莫里索"，也衍生了大学时期的艺术品拍卖创业项目，还在毕业后创业新中式饰品品牌“<a href="projects/niohuru/index.html">纽祜禄</a>”。如今我就读于岭南大学ATB专业，更深度地体会、挖掘艺术、商业与科技的交互融合，快来了解我吧！</p>
           </div>
           <a class="overview-print" id="overview-photo" href="album.html#exhibition" aria-label="放大生活照：看展日">
               <span class="portrait-frame"><img src="assets/life/exhibition.jpg" width="1119" height="1492" alt="钟家沂在展览的香氛展台前"></span>

@@ -8,13 +8,16 @@
   <link rel="icon" href="assets/flower.webp" type="image/webp">
   <meta name="description" content="一间收藏手绘静物的互动展厅。轻触或拖动，在粉色微尘中细看每一件 3D 物件。">
   <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="../home-lens.css">
   <link rel="stylesheet" href="../assets/atmosphere.css">
   <script>if (new URLSearchParams(location.search).get('study') === '1') document.documentElement.classList.add('embedded-study');</script>
   <script src="../assets/desk-library.js"></script>
   <script src="../assets/detail-navigation.js"></script>
   <script type="importmap">{"imports":{"three":"../assets/vendor/three.module.js"}}</script>
+  <script src="../assets/home-art.js" defer></script>
   <script src="collection.js" defer></script>
   <script src="gallery.js" defer></script>
+  <script src="../home-lens.js" defer></script>
   <script src="../assets/atmosphere.js" defer></script>
 </head>
 <body data-desk-material="drawing">
@@ -46,12 +49,12 @@
           <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
           <span class="spark s1" aria-hidden="true">✧</span><span class="spark s2" aria-hidden="true">✧</span>
           <div class="plinth" aria-hidden="true"><div></div></div>
-          <button class="sculpture" id="sculpture" type="button" aria-label="瓶中花束，点击聚焦" aria-pressed="false" aria-describedby="gesture">
-            <img id="poster" src="assets/flower.webp" alt="" fetchpriority="high" draggable="false">
-            <canvas id="model" hidden aria-hidden="true"></canvas>
-          </button>
+          <div class="sculpture" id="sculpture" data-art-stage>
+            <img id="poster" src="assets/flower.webp" alt="瓶中花束的手绘图" fetchpriority="high" draggable="false">
+            <canvas id="model" hidden tabindex="0" aria-label="瓶中花束的三维模型" aria-describedby="gesture"></canvas>
+          </div>
           <div class="label" aria-live="polite" aria-atomic="true"><span class="label-line" aria-hidden="true"></span><div><small id="object-id">OBJECT 01 / 05</small><strong id="object-name">瓶中花束</strong><em id="object-en" lang="en">Vase of Flowers</em></div></div>
-          <div class="gesture" id="gesture"><button type="button" id="relief-action">看它动起来</button><span role="status"></span></div>
+          <div class="gesture" id="gesture"><button type="button" id="relief-action">查看立体</button><button type="button" id="art-focus" aria-pressed="false" hidden>放大</button><button type="button" id="home-lens-toggle" aria-pressed="false" hidden>查看局部</button><span role="status"></span></div>
         </div>
       </div>
     </section>

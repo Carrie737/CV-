@@ -5,6 +5,7 @@
     {id:'platform',published:true,group:'研究与项目',name:'艺术拍卖平台项目',href:'#desk/platform/origin',steps:{origin:'项目缘起',users:'用户与功能',operations:'运营构想'}},
     {id:'catalogue',published:true,group:'研究与项目',name:'艺术拍卖文章',href:'#desk/catalogue/abstract',steps:{abstract:'论文摘要',samples:'图录样本'}},
     {id:'morisot',published:true,group:'研究与项目',name:'贝尔特·莫里索研究文章',href:'articles/morisot/index.html',steps:{author:'作者与问题',sales:'两次成交'}},
+    {id:'niohuru',published:true,group:'研究与项目',name:'纽祜禄·Niohuru',href:'projects/niohuru/index.html',steps:{}},
     {id:'education',published:true,group:'学习与经历',name:'学历',href:'#desk/education/route',steps:{route:'学习路线',school:'院校卡'}},
     {id:'work',published:true,group:'学习与经历',name:'工作经验',href:'#desk/work/list',steps:{list:'岗位清单',record:'一段工作记录'}},
     {id:'drawing',published:true,group:'个人与创作',name:'绘画',href:'art-objects/index.html',steps:{index:'静物索引',compare:'作品对照'}},
