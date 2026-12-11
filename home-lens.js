@@ -5,6 +5,7 @@
   const model=stage?.querySelector(':scope > canvas');
   const toggle=document.getElementById('home-lens-toggle');
   if(!stage || !poster || !model || !toggle)return;
+  const openLabel=toggle.textContent;
 
   const lens=document.createElement('div');
   lens.className='home-art-lens';
@@ -104,7 +105,7 @@
     inspecting=false;pinned=false;waiting=false;cached=false;pointer=null;
     if(raf)cancelAnimationFrame(raf);
     raf=0;lens.classList.remove('is-visible');guide.hidden=true;
-    toggle.textContent='查看局部';toggle.setAttribute('aria-pressed','false');
+    toggle.textContent=openLabel;toggle.setAttribute('aria-pressed','false');
   }
   function point(event){
     pointer={x:event.clientX,y:event.clientY};
@@ -136,7 +137,7 @@
   toggle.addEventListener('click',()=>{
     if(pinned){stop();return;}
     x=.5;y=.5;pinned=true;
-    toggle.textContent='收起局部';toggle.setAttribute('aria-pressed','true');guide.hidden=false;
+    toggle.textContent='收起放大镜';toggle.setAttribute('aria-pressed','true');guide.hidden=false;
     start();
   });
   toggle.addEventListener('keydown',event=>{

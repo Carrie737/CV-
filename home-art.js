@@ -10,7 +10,7 @@
   const status=document.querySelector('#art-status');
   let selected=works[0], viewer=null, generation=0, inView=false;
   let onDesk=document.body.classList.contains('exploring') && !document.querySelector('#desk-home').hidden;
-  let phase='poster', preferModel=true;
+  let phase='poster';
   const decorations=[...stage.querySelectorAll('[data-art-decoration]')];
   for(const image of decorations){
     const work=works.find(item=>item.id===image.dataset.artDecoration);
@@ -24,15 +24,16 @@
     canvas.hidden=value!=='model';poster.hidden=value==='model';
     canvas.setAttribute('aria-label',selected.name+'，可旋转的三维模型');
     const hint=document.getElementById('art-orbit-hint');
-    hint.hidden=value!=='model' && value!=='error';
-    hint.textContent=value==='error'?'三维模型暂未载入，当前显示原画。':'拖动旋转 · 方向键微调';
-    mode.textContent={poster:'查看立体',loading:'加载中…',model:'看原画',error:'重试立体'}[value];
+    hint.hidden=value!=='model';
+    mode.hidden=!selected.model || location.protocol==='file:';
+    mode.textContent=value==='model'?'看原画':'看立体版';
     mode.setAttribute('aria-busy',String(value==='loading'));
-    status.textContent=value==='error'?'立体版本暂时无法显示，可继续查看原画。':selected.name+' · '+({poster:'原画',loading:'正在加载三维模型',model:'三维模型已就绪'}[value]);
+    mode.setAttribute('aria-disabled',String(value==='loading'));
+    status.textContent=value==='error'?'暂时无法打开立体版':value==='loading'?'正在加载立体版…':'';
     change();
   }
   async function showModel(){
-    if(!onDesk || phase==='loading' || phase==='model')return;
+    if(!onDesk || !selected.model || phase==='loading' || phase==='model')return;
     const ticket=++generation, work=selected;
     display('loading');
     try{
@@ -40,21 +41,30 @@
       if(ticket!==generation)return;
       if(!viewer)viewer=createHomeArtViewer(canvas,{
         onFrame:()=>stage.dispatchEvent(new Event('home-art:frame')),
-        onError:(_error,item)=>{if(item===selected && phase!=='poster')display('error');}
+        onError:(error,item)=>{
+          if(item!==selected || phase==='poster')return;
+          console.warn('无法加载立体画稿',item.model,error);
+          display('error');
+        }
       });
       viewer.setActive(active());
       const ready=await viewer.show(work);
       if(ticket!==generation)return;
       display(ready?'model':'error');
       if(ready)viewer.requestFrame();
-    }catch{if(ticket===generation)display('error');}
+    }catch(error){
+      if(ticket!==generation)return;
+      console.warn('无法打开三维展台',work.model,error);
+      display('error');
+    }
   }
   function select(work){
     ++generation;viewer?.setActive(false);
     if(phase==='loading'){viewer?.dispose();viewer=null;}
     selected=work;
     for(const image of decorations)image.hidden=work!==works[0] || !image.hasAttribute('src');
-    poster.src=work.poster;poster.alt=work.name;
+    if(poster.getAttribute('src')!==work.poster)poster.src=work.poster;
+    poster.alt=work.name;poster.width=work.width;poster.height=work.height;
     document.getElementById('art-name').textContent=work.name;
     for(const tab of picker.children)tab.setAttribute('aria-pressed',String(tab.dataset.work===work.id));
     display('poster');
@@ -67,18 +77,16 @@
     b.onclick=()=>{
       if(work===selected)return;
       select(work);
-      refresh();
     };
   }
-  mode.hidden=location.protocol==='file:';
-  mode.onclick=()=>{
-    if(phase==='model'){preferModel=false;viewer.setActive(false);display('poster');}
-    else {preferModel=true;showModel();}
+  mode.onclick=event=>{
+    if(event.detail>1 || phase==='loading')return;
+    if(phase==='model'){viewer.setActive(false);display('poster');}
+    else showModel();
   };
   stage.addEventListener('home-art:request-frame',()=>{if(phase==='model' && active())viewer?.requestFrame();});
   function refresh(){
     viewer?.setActive(active() && ['loading','model'].includes(phase));
-    if(active() && preferModel && phase==='poster' && !navigator.connection?.saveData && location.protocol!=='file:')showModel();
   }
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;refresh();}).observe(stage);
   function release(){

@@ -1,8 +1,18 @@
 (() => {
   'use strict';
   const viewer=document.querySelector('#album-viewer');
+  const indexNav=document.querySelector('nav[aria-label="照片索引"]');
+  const ordered=window.lifePhotos.slice().sort((a,b)=>a.position-b.position);
+  const photos=ordered.map(photo=>{
+    const figure=document.getElementById(photo.key);
+    const link=document.createElement('a');
+    link.href='#'+photo.key;link.textContent=photo.name;indexNav.append(link);
+    const caption=document.createElement('figcaption'), title=document.createElement('h2'), count=document.createElement('small');
+    title.textContent=photo.name;count.textContent=photo.position+'/'+ordered.length;
+    caption.append(title,photo.note,count);figure.append(caption);
+    return figure;
+  });
   if(typeof viewer.showModal!=='function')return;
-  const photos=[...document.querySelectorAll('main figure')];
   const buttons=photos.map((photo,index)=>{
     const button=document.createElement('button');
     button.className='open-photo';button.type='button';
@@ -20,14 +30,21 @@
     const index=history.state?.albumPhoto;
     if(!Number.isInteger(index)||!photos[index]){
       if(viewer.open){
+        const thumbnail=buttons[shown];
         viewer.close();
-        buttons[shown]?.focus();
+        // Browser history can restore its own focus and scroll after popstate.
+        requestAnimationFrame(()=>{
+          if(viewer.open || !thumbnail || Number.isInteger(history.state?.albumPhoto))return;
+          thumbnail.focus({preventScroll:true});
+          thumbnail.scrollIntoView({block:'nearest',behavior:'instant'});
+        });
       }
       shown=null;return;
     }
     const photo=photos[index],image=photo.querySelector('img'),large=viewer.querySelector('img');
     large.src=image.src;large.alt=image.alt;
-    document.getElementById('viewer-title').textContent=photo.querySelector('h2').textContent;
+    document.getElementById('viewer-title').textContent=ordered[index].name;
+    document.getElementById('viewer-note').textContent=ordered[index].note;
     document.getElementById('viewer-position').textContent='第 '+(index+1)+' / '+photos.length+' 张';
     for(const b of viewer.querySelectorAll('[data-offset]'))b.disabled=!photos[index+Number(b.dataset.offset)];
     shown=index;if(!viewer.open)viewer.showModal();

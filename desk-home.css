@@ -59,9 +59,8 @@
 .scene-photo:first-child { width:44%; height:76%; left:1%; top:10%; transform:rotate(-9deg); }
 .scene-photo:nth-child(2) { width:34%; height:96%; left:30%; top:-2%; transform:rotate(4deg); object-position:55% 50%; }
 .object-album .scene-bread { position:absolute; width:44%; height:76%; right:0; bottom:-2%; }
-.desk-tableau figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:12px 2px 0; color:#705962; }
-.desk-tableau figcaption span { font:500 17px/1.4 var(--serif-desk); }
-.desk-tableau figcaption small { font:13px/1.45 var(--sans); }
+.desk-tableau figcaption { margin:0 0 10px; color:#705962; font:500 17px/1.4 var(--serif-desk); }
+.object-plan .object-tag,.object-niohuru .object-tag { left:0; bottom:100%; transform:none; }
 .scene-progress { position:absolute; bottom:46px; left:10px; display:flex; align-items:center; gap:6px; background:#fff9efee; padding:3px 8px; font-size:12px; pointer-events:none; }
 .scene-progress progress { width:55px; height:3px; accent-color:#84636c; }
 .desk-header a,.desk-tools button,.desk-footer a,.module-head a,.desk-crumbs a,.step-actions a,.step-tabs a,.paper-link { display:inline-flex; align-items:center; min-height:44px; }
@@ -76,7 +75,6 @@
 @media(max-width:800px){
   #profile .overview-spread { position:relative; }
   #research-desk .desk-spread { display:block; padding:3px 0 6px; }
-  .desk-tableau { display:none; }
   .desk-reading { display:flow-root; }
   .desk-reading::before { content:''; float:right; width:clamp(53px,14vw,96px); height:clamp(82px,21vw,130px); margin:0 4px 3px 14px; background:url('art-objects/assets/flower.webp') center / contain no-repeat; pointer-events:none; }
   #research-desk #desk-name { font-size:clamp(40px,9vw,59px); }
@@ -95,20 +93,25 @@
 .reduced .desk-surface * { animation:none!important;transition:none!important; }
 
 /* An opening spread, followed by the directory and its original illustrated desk. */
+#research-desk .desk-main { padding-top:clamp(16px,2vw,30px); }
 #research-desk .desk-spread {
   grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);
-  column-gap:clamp(30px,7vw,100px); row-gap:clamp(36px,4.8vw,74px);
+  grid-template-areas:"intro art" "directory objects";
+  column-gap:clamp(26px,5vw,78px); row-gap:clamp(14px,1.6vw,24px);
   padding-top:0; align-items:center;
 }
-.desk-introduction { max-width:36em; padding-block:12px; }
+.desk-introduction { grid-area:intro; max-width:36em; padding-block:12px; }
+.desk-reading { grid-area:directory; align-self:start; }
 #research-desk #desk-name { font-size:clamp(52px,5.6vw,86px); letter-spacing:-.035em; margin:0; }
 #desk-name span { display:block; color:#7d525e; font-size:.56em; line-height:1.45; letter-spacing:.035em; }
 .desk-position { max-width:25em; margin:20px 0 8px; font:500 clamp(17px,1.45vw,22px)/1.65 var(--serif-desk); color:#493740; }
 .intro-note { margin:0 0 25px; max-width:28em; font-size:15px; line-height:1.8; color:#66565a; }
-.home-art { width:100%; min-width:0; margin:0; }
-.no-js .home-art { display:none; }
+.home-art { grid-area:art; width:100%; min-width:0; margin:0; }
+.art-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 8px; }
+.art-heading h2 { margin:0; color:#59414c; font:500 19px/1.4 var(--serif-desk); }
+.no-js .art-caption { display:none; }
 .home-art-stage {
-  position:relative; isolation:isolate; overflow:hidden; width:100%; height:clamp(275px,28vw,410px);
+  position:relative; isolation:isolate; overflow:hidden; width:100%; height:clamp(218px,20vw,310px);
   background:radial-gradient(ellipse at 47% 42%,#fffcf3 4%,#f7e8de 62%,#ead0d1 100%);
   box-shadow:inset 0 0 0 1px #d1b7b077;
 }
@@ -119,15 +122,21 @@
 .art-leaves { width:18%;height:25%;left:10%;bottom:10%;opacity:.77; }
 .art-blossoms { width:23%;height:43%;right:7%;bottom:12%;opacity:.84; }
 #home-art-poster,#home-art-canvas { position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain; }
+#home-art-poster,.home-art-stage:not([data-art-phase="model"]) .home-art-lens canvas { mix-blend-mode:multiply; }
 #home-art-canvas { cursor:grab;touch-action:none; }
 .home-art-stage.is-orbiting #home-art-canvas { cursor:grabbing; }
 .home-art:has(#home-lens-toggle[aria-pressed="true"]) #home-art-canvas { cursor:crosshair; }
 .home-art:has(#home-lens-toggle[aria-pressed="true"]) #art-orbit-hint { visibility:hidden; }
 #home-art-canvas:focus-visible { outline:2px solid #85495f;outline-offset:-3px; }
 #art-orbit-hint { position:absolute;bottom:6px;left:10px;color:#65454f;background:#fff8f1dc;padding:2px 6px;font:12px/1.5 var(--sans);pointer-events:none; }
-.art-caption,.art-actions,.art-picker { display:flex;align-items:center; }
-.art-caption { justify-content:space-between; gap:12px;min-height:48px;border-bottom:1px solid #cdb8b8; }
-#art-name { font:500 19px/1.5 var(--serif-desk); }
+.art-toolbar,.art-caption,.art-actions,.art-picker { display:flex;align-items:center; }
+.art-toolbar { flex-wrap:wrap; justify-content:space-between; column-gap:12px; border-bottom:1px solid #cdb8b8; }
+.art-toolbar #home-lens-guide { flex-basis:100%; }
+.art-caption { margin-left:auto; gap:10px; min-height:44px; }
+#art-name { color:#6a5158; font:14px/1.5 var(--serif-desk); }
+#art-status { color:#755062; font:13px/1.5 var(--sans); }
+.art-actions { flex-shrink:0; }
+.art-actions button[aria-busy="true"] { cursor:progress; }
 .art-actions { gap:10px; }
 .art-actions button { color:#6e4657;background:transparent;border:0;padding:2px 4px;min-width:44px;min-height:44px;text-decoration:underline;text-underline-offset:4px;font:14px var(--sans);cursor:pointer; }
 .art-picker { flex-wrap:wrap;gap:0 10px; }
@@ -137,10 +146,10 @@
 .art-picker img { width:25px;height:30px;object-fit:contain; }
 .directory-heading { margin-top:0; }
 .desk-reading::before { display:none; }
-.desk-tableau { width:min(100%,520px);justify-self:center; }
+.desk-tableau { grid-area:objects; align-self:start; width:min(100%,520px);justify-self:center; }
 .desk-tableau .desk-surface { aspect-ratio:1.35; }
 @media(max-width:800px){
-  #research-desk .desk-spread { display:grid;grid-template-columns:minmax(0,1fr);gap:22px; }
+  #research-desk .desk-spread { display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "directory" "art" "objects";gap:20px; }
   #research-desk #desk-name { font-size:clamp(38px,8vw,56px); }
   #desk-name span { display:inline;font-size:.69em;margin-left:.15em; }
   .desk-introduction { padding:0; }
@@ -151,4 +160,9 @@
   .art-picker { gap:0 6px; }
   .art-picker button { font-size:12px;min-height:44px; }
   .art-picker img { width:18px;height:24px; }
+}
+@media(max-width:480px){
+  #desk-directory section { grid-template-columns:minmax(0,1fr); }
+  #desk-directory h3 { grid-column:1; grid-row:auto; padding:8px 4px 1px; }
+  #desk-directory a,.entry-next { grid-column:1; }
 }

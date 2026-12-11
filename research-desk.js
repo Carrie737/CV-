@@ -11,15 +11,10 @@
   const url=(id,step)=>'#desk/'+id+'/'+step;
   const sources=Object.fromEntries(['research','projects','platform-design','platform-model','education','experience','contact'].map(id=>[id,document.getElementById(id).cloneNode(true)]));
   const objects=window.stillroomCollection;
-  // Keep the original numeric photo choices in saved reading records.
-  const photos=[
-    ['exhibition','看展侧影',2,'在展览文字和香氛展台前的留影','·2023摄于重庆'],
-    ['doorway','中秋游园',1,'穿白衬衫在门前比出剪刀手','·2022年摄于杭州'],
-    ['night','海边夜色',3,'在夜色中双手托腮','·2026摄于珠海'],
-    ['mirror','咖啡小憩',4,'手持相机拍下镜中的自己','·2024摄于宁德'],
-    ['headphones','音乐进行时',5,'两人戴着白色耳机合影','·2025摄于广州']
-  ].map(([key,name,position,alt,note],index)=>({key,name,position,alt,note,index,src:'assets/life/'+key+'.jpg'}));
-  $('#overview-photo').dataset.snapshot='0';
+  const photos=window.lifePhotos;
+  const overviewPhoto=photos.find(photo=>photo.key==='exhibition');
+  $('#overview-photo').dataset.snapshot=overviewPhoto.index;
+  $('#overview-photo').setAttribute('aria-label','放大生活照：'+overviewPhoto.name);
   const card=id=>document.getElementById('entry-'+id);
   const directory=$('#desk-directory');
   for(const group of new Set(ids.map(id=>materials[id].group))){
@@ -69,24 +64,43 @@
   }
   const startStep=id=>state.records[id].step;
   function announce(message){ $('#desk-announcement').textContent=message; }
+  function readingAction(visits){
+    const steps=Object.keys(materials.platform.steps);
+    const step=steps.find(key=>!visits.platformSteps.includes(key));
+    if(step){
+      const label=visits.platformSteps.length
+        ? '接着看：'+materials.platform.steps[step]+'（'+(steps.indexOf(step)+1)+'/'+steps.length+'）'
+        : '看「艺」拍即合项目';
+      return {id:'platform',href:url('platform',step),label};
+    }
+    const id=visits.last==='platform' || !visits.seen.includes('catalogue')?'catalogue':DeskLibrary.recommend(visits);
+    if(!id)return {href:$('#desk-cv').href,label:'查看完整履历'};
+    return {id,href:materials[id].href,label:'看'+materials[id].name};
+  }
   function overview(){
-    const visits=DeskLibrary.visits(), next=DeskLibrary.recommend(visits);
-    const complete=visits.seen.length===ids.length;
-    const countText=complete?'已浏览全部 '+ids.length+' 项':'已浏览 '+visits.seen.length+' / '+ids.length;
+    const visits=DeskLibrary.visits(), action=readingAction(visits), next=action.id;
+    const countText='已浏览 '+visits.seen.length+' / '+ids.length;
     $('#desk-count').textContent=countText;
     directory.querySelector('.entry-next')?.remove();
     for(const id of ids){
       const item=card(id), recent=id===visits.last;
+      const href=materials[id].href.startsWith('#') && id!=='platform'?url(id,startStep(id)):materials[id].href;
+      item.href=href;
+      const object=document.getElementById('object-'+id);
+      if(object)object.href=href;
       item.dataset.status=recent?'recent':visits.seen.includes(id)?'seen':id===next?'next':'new';
-      $('.entry-status',item).textContent=recent?'↶ 刚看过':visits.seen.includes(id)?'✓ 已浏览':id===next?'→ 建议下一项':'';
+      const status=recent?'↶ 刚看过':visits.seen.includes(id)?'✓ 已浏览':id===next?'→ 建议下一项':'';
+      $('.entry-status',item).textContent=[status,id==='catalogue' && next==='platform'?'相关材料':''].filter(Boolean).join(' · ');
       if(recent && next){
-        const note=document.createElement('p');note.className='entry-next';note.textContent='接下来看：'+materials[next].name;
+        const note=document.createElement('p');note.className='entry-next';
+        note.textContent=next==='platform'?action.label:'接下来看：'+materials[next].name;
         item.after(note);
       }
     }
-    const id=visits.last||ids[0], primary=$('#desk-recommend');
-    primary.href=materials[id].href;primary.dataset.enter=id;
-    primary.textContent=visits.last?'继续浏览 · '+materials[id].name:'看艺术拍卖平台项目';
+    const primary=$('#desk-recommend');
+    primary.href=action.href;
+    if(next)primary.dataset.enter=next;else delete primary.dataset.enter;
+    primary.textContent=action.label;
     return countText+'。'+primary.textContent;
   }
   function position(focus,y=0){
@@ -196,7 +210,7 @@
     }
     if(e.data==='study-model-failed'){
       frame.inert=true;frame.classList.remove('ready');
-      $('[data-drawing-note]',panel).textContent='三维模型暂未载入。可点「看立体」重试或继续查看手绘。';
+      $('[data-drawing-note]',panel).textContent='暂时无法打开立体版。可点「看立体版」重试。';
     }
   });
   function openLayer(type,index,button){
@@ -275,7 +289,7 @@
         panel.innerHTML=markup;
         checkPapers();
         const record=state.records[r.id]; record.opened=true;record.step=r.step;
-        current={...r,ready:true,origin:readNav().origin};DeskLibrary.visit(r.id);state.last=r.id;save();
+        current={...r,ready:true,origin:readNav().origin};DeskLibrary.visit(r.id,r.step);state.last=r.id;save();
         document.title=materials[r.id].steps[r.step]+' · '+materials[r.id].name+'｜钟家沂';
         notice='';announce($('.desk-kicker',panel).textContent+'，'+$('h1',panel).textContent+'。'+$('.desk-primary',panel).textContent);
       }catch{
@@ -287,7 +301,7 @@
     }else if(r.type==='more'){
       current=r;document.title='更多经历与联系｜钟家沂';panel.innerHTML=moreMarkup();announce('更多经历与联系，附页。');
     }else{
-      current=r;panel.replaceChildren();document.title='钟家沂的研究桌';save();
+      current=r;panel.replaceChildren();document.title='钟家沂的研究桌';
       announce(overview());
     }
     home.hidden=r.type!=='home';panel.hidden=!home.hidden;
@@ -313,14 +327,15 @@
     renderLayer();
   }
   function restoreDesk(source){
-    const narrowScene=source.focus?.startsWith('object-') && matchMedia('(max-width:800px)').matches;
-    const target=(!narrowScene && document.getElementById(source.focus)) || card(source.id) || $('#desk-name');
+    const original=document.getElementById(source.focus);
+    const visible=original?.getClientRects().length && getComputedStyle(original).visibility==='visible';
+    const target=(source.id!=='photos' && visible && original) || card(source.id) || $('#desk-name');
     const restore=()=>{
       if(current?.type!=='home'||dialog.open)return;
       if(Number.isFinite(source.y))window.scrollTo({top:source.y,behavior:'instant'});
       target.focus({preventScroll:true});
       const box=target.getBoundingClientRect(), top=$('.desk-header').getBoundingClientRect().bottom;
-      if(narrowScene || box.top<top || box.bottom>innerHeight)target.scrollIntoView({block:'center',behavior:'instant'});
+      if(box.top<top || box.bottom>innerHeight)target.scrollIntoView({block:'center',behavior:'instant'});
     };
     restore();
     requestAnimationFrame(()=>{if(document.activeElement===target||document.activeElement===document.body)restore();});
@@ -400,7 +415,8 @@
       if(current?.type!=='home'){e.preventDefault();return;}
       const source=captureDesk(id,b);lastAdvance=0;
       if(!materials[id].href.startsWith('#'))return;
-      e.preventDefault();go(url(id,startStep(id)),{origin:source,y:state.records[id].y});return;
+      e.preventDefault();
+      go(b.hash,{origin:source,y:b.hash===url(id,startStep(id))?state.records[id].y:0});return;
     }
     if(b.matches('#desk-more')){
       e.preventDefault();go('#desk/more',{origin:current?.type==='home'?captureDesk(null,b):readNav().origin});return;

@@ -36,7 +36,8 @@ window.renderDeskMaterial = function ({id, step, choices, sources, photos, objec
       text(year?'2013 · 伦敦':'1997 · 纽约',year?'这次成交是文章考察的 2013 年市场高峰之一。当年三件作品合计贡献全年成交额的 90.16%。':'以纽约成交记录作为比较起点，沿同一件作品追踪十六年后的伦敦成交。')+'<p class="small">沿用原文的名义美元金额，未调整通胀、汇率与交易费用。</p>'+article);
   }
   if(id==='platform'){
-    if(step==='origin') return sheet(figure(archive+'platform-plan-cover.jpg','“艺”拍即合 · 项目计划书'),text('“艺”拍即合 · 艺术社交平台项目构想',sources.projects.querySelector('.project-overview > div > p:not(.eyebrow)').textContent)+'<p>'+sources.projects.querySelector('.project-context p').textContent+'</p>'+plan+local('projects','履历中的项目概览'));
+    if(step==='origin') return '<div class="project-credit"><span>我的角色：共同发起人</span><span>项目产出：项目计划书</span></div>'+
+      sheet(figure(archive+'platform-plan-cover.jpg','「艺」拍即合 · 项目计划书'),text('「艺」拍即合 · 艺术社交平台构想',sources.projects.querySelector('.project-overview > div > p:not(.eyebrow)').textContent)+'<p>'+sources.projects.querySelector('.project-context p').textContent+'</p>'+plan+local('projects','履历中的项目概览'));
     if(step==='users'){
       const user=num('user',4), features=sources['platform-design'].querySelectorAll('.feature-card');
       const labels=['研究者','艺术家','艺术爱好者','收藏者'];
@@ -68,7 +69,7 @@ window.renderDeskMaterial = function ({id, step, choices, sources, photos, objec
   if(id==='drawing'){
     const i=num('object',objects.length), item=objects[i], items=objects.map(o=>({src:'art-objects/'+o.poster,name:o.name}));
     if(step==='index') return '<p>选一件静物，看看它在纸上和动起来时的样子。</p>'+cards(items,'object',i,'compare');
-    const formats=['看手绘','看透明底图','看立体'];
+    const formats=['看手绘','看透明底图','看立体版'];
     const mode=Object.hasOwn(choices,'format')?num('format',3):navigator.connection?.saveData || location.protocol==='file:'?0:2;
     const frame=mode===2 && location.protocol!=='file:'?'<iframe class="model-study" inert title="'+item.name+'的三维展台" src="art-objects/index.html?study=1&amp;item='+i+'"></iframe>':'';
     const preview='<figure class="sample-figure"><div class="drawing-stage"><img src="art-objects/'+(mode===1?item.png:item.poster)+'" alt="'+item.name+'的手绘预览">'+frame+'</div><figcaption>'+item.name+' · '+['手绘静态预览','透明 PNG · 提取自原模型纹理','三维作品对照'][mode]+'</figcaption></figure>';

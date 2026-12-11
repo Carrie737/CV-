@@ -1236,8 +1236,8 @@
         </a>
         <div class="desk-tools">
           <button type="button" id="desk-motion" aria-pressed="false" hidden>减少动态</button>
-          <a id="desk-more" href="#desk/more">查看更多经历与联系</a>
-          <a class="desk-cv" id="desk-cv" href="?view=cv#profile">查看完整履历</a>
+          <a id="desk-contact" href="?view=cv#contact">联系我</a>
+          <a class="desk-cv" id="desk-cv" href="?view=cv#profile">完整履历</a>
         </div>
       </div>
     </header>
@@ -1247,31 +1247,34 @@
           <h1 id="desk-name" tabindex="-1">钟家沂<span>的研究桌</span></h1>
           <p class="desk-position">我从商务经济学走进艺术市场，现于岭南大学学习艺术科技与商业。</p>
           <p class="intro-note">翻过拍卖图录里的价目表，也追过莫里索同一幅画的两次成交。</p>
-          <a class="desk-primary" id="desk-recommend" href="?view=cv#projects">看艺术拍卖平台项目</a>
+          <a class="desk-primary" id="desk-recommend" href="?view=cv#projects">看「艺」拍即合项目</a>
         </section>
-        <figure class="home-art" aria-label="人物立绘与静物画稿">
-          <div class="home-art-stage" data-art-stage>
-            <img data-art-decoration="grass" class="art-leaves" alt="" draggable="false" hidden>
-            <img data-art-decoration="flower" class="art-blossoms" alt="" draggable="false" hidden>
-            <img id="home-art-poster" alt="人物立绘" decoding="async" width="800" height="800" hidden>
-            <canvas id="home-art-canvas" tabindex="0" aria-label="可旋转的三维人物" aria-describedby="art-orbit-hint" hidden></canvas>
-            <span id="art-orbit-hint" hidden>拖动旋转 · 方向键微调</span>
-          </div>
-          <figcaption class="art-caption">
-            <span id="art-name">人物立绘</span>
-            <div class="art-actions"><button id="home-lens-toggle" type="button" aria-pressed="false" hidden>查看局部</button><button id="art-mode" type="button" hidden>查看立体</button></div>
-          </figcaption>
-          <div class="art-picker" id="art-picker" role="group" aria-label="切换展示画稿"></div>
-          <span id="art-status" class="sr-only" role="status"></span>
-        </figure>
         <section class="desk-reading" aria-labelledby="directory-title">
           <div class="directory-heading"><h2 id="directory-title">你想先翻开哪一份材料？</h2><span id="desk-count"></span></div>
           <nav id="desk-directory" aria-labelledby="directory-title">
-            <noscript><ul><li><a href="?view=cv#projects">艺术拍卖平台项目</a></li><li><a href="?view=cv#research">艺术拍卖文章</a></li><li><a href="articles/morisot/index.html">贝尔特·莫里索研究文章</a></li><li><a href="projects/niohuru/index.html">纽祜禄·Niohuru</a></li><li><a href="?view=cv#education">学历</a></li><li><a href="?view=cv#experience">工作经验</a></li><li><a href="art-objects/index.html">绘画</a></li><li><a href="album.html">生活照</a></li></ul></noscript>
+            <noscript><ul><li><a href="?view=cv#projects">「艺」拍即合 · 艺术社交平台构想</a></li><li><a href="?view=cv#research">拍卖图录研究</a></li><li><a href="articles/morisot/index.html">莫里索作品的拍卖市场</a></li><li><a href="projects/niohuru/index.html">纽祜禄 · 旧衣材料再设计</a></li><li><a href="?view=cv#education">学历</a></li><li><a href="?view=cv#experience">工作经验</a></li><li><a href="art-objects/index.html">绘画</a></li><li><a href="album.html">生活照</a></li></ul></noscript>
           </nav>
           <p id="desk-resume" hidden></p>
         </section>
+        <figure class="home-art" aria-labelledby="art-heading">
+          <figcaption class="art-heading"><h2 id="art-heading">我的画稿</h2><span id="art-name">人物立绘</span></figcaption>
+          <div class="home-art-stage" data-art-stage>
+            <img data-art-decoration="grass" class="art-leaves" alt="" draggable="false" hidden>
+            <img data-art-decoration="flower" class="art-blossoms" alt="" draggable="false" hidden>
+            <img id="home-art-poster" src="assets/home-art/portrait-original.webp" alt="人物立绘" fetchpriority="high" width="1024" height="1536">
+            <canvas id="home-art-canvas" tabindex="0" aria-label="可旋转的三维人物" aria-describedby="art-orbit-hint" hidden></canvas>
+            <span id="art-orbit-hint" hidden>拖动旋转 · 方向键微调</span>
+          </div>
+          <div class="art-toolbar">
+            <div class="art-picker" id="art-picker" role="group" aria-label="切换展示画稿"></div>
+            <div class="art-caption">
+              <span id="art-status" role="status" aria-live="polite"></span>
+              <div class="art-actions"><button id="home-lens-toggle" type="button" aria-pressed="false" hidden>放大笔触</button><button id="art-mode" type="button" aria-describedby="art-status" hidden>看立体版</button></div>
+            </div>
+          </div>
+        </figure>
         <figure class="desk-tableau" aria-label="桌上的研究材料与手绘静物">
+          <figcaption>点桌上的物件，翻开材料</figcaption>
           <div class="desk-surface" id="desk-surface">
             <div class="table-edge"></div>
             <a class="table-object object-morisot" id="object-morisot" data-object="morisot" href="articles/morisot/index.html" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" src="articles/morisot/assets/exhibition/image4.jpeg" alt="" width="260" height="211" draggable="false"></span></a>
@@ -1284,7 +1287,6 @@
             <a class="table-object object-niohuru" id="object-niohuru" data-object="niohuru" href="projects/niohuru/index.html" tabindex="-1"><span class="object-layer"><span class="brand-slip" aria-hidden="true"><img src="assets/niohuru/collection.webp" width="1280" height="720" loading="lazy" alt="" draggable="false"><span>纽祜禄</span></span></span></a>
             <a class="table-object object-album" id="object-photos" data-object="photos" href="album.html" tabindex="-1"><span class="object-layer"><img loading="lazy" decoding="async" class="scene-photo" src="assets/life/doorway.jpg" alt="" width="1606" height="1080" draggable="false"><img loading="lazy" decoding="async" class="scene-photo" src="assets/life/exhibition.jpg" alt="" width="1119" height="1492" draggable="false"><img loading="lazy" decoding="async" class="scene-bread" src="art-objects/assets/bread.png" alt="" width="828" height="613" draggable="false"></span></a>
           </div>
-          <figcaption><span>手绘研究桌</span><small>点选物件，翻开对应材料</small></figcaption>
           <div id="desk-opening" class="scene-progress" hidden><label for="opening-progress">正在摊开静物</label><progress id="opening-progress"></progress><output></output></div>
         </figure>
       </div>
@@ -1294,7 +1296,7 @@
     </main>
     <footer class="desk-footer">
       <span>履历速查</span>
-      <nav aria-label="履历与展览"><a id="cv-education-link" href="?view=cv#education">教育背景</a><a id="cv-papers-link" href="?view=cv#publications">研究与发表</a><a id="cv-work-link" href="?view=cv#experience">专业经历</a><a id="cv-contact-link" href="?view=cv#contact">联系方式</a><a id="desk-gallery-footer" data-enter="drawing" href="art-objects/index.html">静物手记</a></nav>
+      <nav aria-label="履历与展览"><a id="cv-education-link" href="?view=cv#education">教育背景</a><a id="cv-papers-link" href="?view=cv#publications">研究与发表</a><a id="cv-work-link" href="?view=cv#experience">专业经历</a><a id="cv-contact-link" href="?view=cv#contact">联系方式</a><a id="desk-more" href="#desk/more">更多经历</a><a id="desk-gallery-footer" data-enter="drawing" href="art-objects/index.html">静物手记</a></nav>
     </footer>
   </div>
 
@@ -1360,9 +1362,9 @@
           <div class="overview-intro">
             <p class="eyebrow">个人简介</p>
             <h1 id="aboutTitle">我是钟家沂</h1>
-            <p class="overview-bio">我从商务经济学走进艺术市场，跟随大学导师研究印象派拍卖市场，从中挖掘到喜欢的作家"贝尔特·莫里索"，也衍生了大学时期的艺术品拍卖创业项目，还在毕业后创业新中式饰品品牌“<a href="projects/niohuru/index.html">纽祜禄</a>”。如今我就读于岭南大学ATB专业，更深度地体会、挖掘艺术、商业与科技的交互融合，快来了解我吧！</p>
+            <p class="overview-bio">我从商务经济学走进艺术市场，跟随大学导师研究印象派拍卖市场，从中挖掘到喜欢的作家"贝尔特·莫里索"，也和伙伴共同提出了「艺」拍即合艺术社交平台构想，还在毕业后创业新中式饰品品牌“<a href="projects/niohuru/index.html">纽祜禄</a>”。如今我就读于岭南大学ATB专业，更深度地体会、挖掘艺术、商业与科技的交互融合，快来了解我吧！</p>
           </div>
-          <a class="overview-print" id="overview-photo" href="album.html#exhibition" aria-label="放大生活照：看展日">
+          <a class="overview-print" id="overview-photo" href="album.html#exhibition" aria-label="放大看展时的生活照">
               <span class="portrait-frame"><img src="assets/life/exhibition.jpg" width="1119" height="1492" alt="钟家沂在展览的香氛展台前"></span>
               <span class="print-caption">生活照 <span aria-hidden="true">⤢</span></span>
           </a>
@@ -1628,7 +1630,7 @@
           <div>
             <p class="eyebrow">04 / 项目 · 从研究到构想</p>
             <h2 id="projectsTitle">让艺术、人与想法<br>彼此连接</h2>
-            <p>作为共同发起人，参与“艺”拍即合艺术社交平台概念项目，将历史图录研究延伸到艺术内容共享、艺术家展示与社群交流的产品构想。</p>
+            <p>作为「艺」拍即合的共同发起人，我和伙伴从历史图录研究出发，构想了一个用于艺术内容共享、艺术家展示与社群交流的平台，并将想法整理成项目计划书。</p>
             <p class="small">第八届中国国际“互联网+”大学生创新创业大赛<br>高教主赛道 · 本科生创意组</p>
             <div class="project-context"><span>研究起点</span><p>历史拍卖信息有研究价值，却分散在纸质图录中；本土小众艺术家也需要更持续的展示和交流渠道。</p></div>
             <div class="leadership">
@@ -1638,7 +1640,7 @@
           </div>
           <article class="project-card focus-card">
             <span class="project-role">共同发起人 · 创意项目</span>
-            <h3 data-shared="project">“艺”拍即合</h3>
+            <h3 data-shared="project">「艺」拍即合</h3>
             <p class="project-tagline">寻找与你一拍即合的艺术作品。</p>
             <p>以图录数据库为起点，连接本土艺术家、收藏者与艺术爱好者，探索艺术传播、社群互动与交易服务相结合的平台。</p>
             <div class="project-pillars"><div class="pillar"><span>01</span><strong>图录<br>数据库</strong></div><div class="pillar"><span>02</span><strong>小众艺术<br>展示</strong></div><div class="pillar"><span>03</span><strong>交流与<br>交易</strong></div></div>
@@ -1650,7 +1652,7 @@
 
 
       <section class="scene" id="platform-design" data-title="平台 · 用户与功能" aria-labelledby="platformDesignTitle">
-        <div class="section-heading"><div><p class="eyebrow">05 / 项目档案 · 用户与功能</p><h2 id="platformDesignTitle" data-shared="project">“艺”拍即合</h2></div><p>让资料可查，让艺术可见，<br>让有共同兴趣的人相遇。</p></div>
+        <div class="section-heading"><div><p class="eyebrow">05 / 项目档案 · 用户与功能</p><h2 id="platformDesignTitle" data-shared="project">「艺」拍即合</h2></div><p>让资料可查，让艺术可见，<br>让有共同兴趣的人相遇。</p></div>
         <div class="platform-layout">
           <div>
             <div class="audience-strip" aria-label="目标用户"><span>专业收藏者</span><span>小众艺术社群</span><span>非遗爱好者</span></div>
@@ -1820,6 +1822,13 @@
         </div>
 
         <div class="contact-grid">
+          <div class="contact-block">
+            <p class="eyebrow">钟家沂</p>
+            <a class="email" href="mailto:zjy17825495865@163.com">
+              zjy17825495865@163.com
+            </a>
+            <a href="tel:+8619584755618">(+86) 19584755618</a>
+          </div>
           <div>
             <h3>荣誉</h3>
 
@@ -1869,13 +1878,6 @@
             </ul>
           </div>
 
-          <div class="contact-block">
-            <p class="eyebrow">钟家沂</p>
-            <a class="email" href="mailto:zjy17825495865@163.com">
-              zjy17825495865@163.com
-            </a>
-            <a href="tel:+8619584755618">(+86) 19584755618</a>
-          </div>
         </div>
       </section>
 
@@ -1926,6 +1928,7 @@
   </script>
   <script src="art-objects/collection.js"></script>
   <script src="desk-motion.js"></script>
+  <script src="assets/life-photos.js"></script>
   <script src="research-desk.js?v=5"></script>
   <script src="desk-scene.js"></script>
   <script>
@@ -2421,6 +2424,7 @@
       goTo(current, false, true, !body.classList.contains("exploring"));
       if (new URLSearchParams(location.search).get("view") === "cv" && !body.classList.contains("exploring")) {
         q("#read").click();
+        if (location.hash === "#contact") q("#contact .contact-block a").focus({preventScroll:true});
       }
       selectHouse("all");
     })();

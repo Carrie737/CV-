@@ -54,8 +54,8 @@
     canvas.hidden=!showing;poster.hidden=showing;
     stage.dispatchEvent(new Event('home-art:change'));
     action.disabled=value==='loading';
-    action.textContent={model:'看手绘',poster:'查看立体',loading:'正在载入',error:'重试立体'}[value];
-    hint.textContent={model:'拖动旋转 · 方向键微调',poster:'',loading:'',error:'模型暂未载入，当前显示手绘图。'}[value];
+    action.textContent=showing?'看手绘':'看立体版';
+    hint.textContent={model:'拖动旋转 · 方向键微调',poster:'',loading:'正在加载立体版…',error:'暂时无法打开立体版'}[value];
     focusButton.hidden=!showing;
     if(!showing){stage.classList.remove('is-focused');focusButton.setAttribute('aria-pressed','false');focusButton.textContent='放大';}
     if(embedded && (showing || value==='error'))parent.postMessage(showing?'study-model-ready':'study-model-failed',location.origin);
